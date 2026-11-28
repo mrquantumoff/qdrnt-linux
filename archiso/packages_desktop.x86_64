@@ -77,7 +77,6 @@ grub
 gvfs
 gvfs-mtp
 haveged
-helium-browser-bin
 hwdetect
 hwinfo
 hyperv
@@ -212,5 +211,6 @@ xdg-utils
 xfsprogs
 xl2tpd
 xorg-xwayland
+zen-browser-bin
 zfs-utils
 zsh

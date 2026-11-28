@@ -1,7 +1,7 @@
 # qdrnt
 
 qdrnt is a CachyOS live ISO with a preconfigured installer. The system it
-installs is ordinary CachyOS: it uses the CachyOS repos, CachyOS updates, and
+installs is ordinary CachyOS: it uses the CachyOS repos (plus Cider's repo), CachyOS updates, and
 CachyOS `os-release`/`lsb-release`. qdrnt changes only what is on the ISO and
 what the installer sets up on day one.
 
@@ -20,11 +20,11 @@ A new ISO is built automatically on the 1st of every month.
 | | CachyOS | qdrnt |
 |---|---|---|
 | Desktop | KDE Plasma (Plasma Login Manager) | **COSMIC** (cosmic-greeter, greetd autologin) |
-| Browser | Firefox | **Helium** |
+| Browser | Firefox | **Zen** |
 | Live shell | bash, plus fish config | **zsh**: oh-my-zsh with the **duellj** theme, autosuggestions, syntax highlighting |
 | Fonts | Noto, DejaVu, Liberation… | Same, plus **Fira** (Code, Mono, Sans, Nerd) |
 | Idle / lock | Plasma defaults | **Screen-off and suspend disabled**, so the live session never sleeps |
-| Dock | – | **"Install qdrnt"**, Helium, Files, Terminal, Editor, Settings |
+| Dock | – | **"Install qdrnt"**, Zen, Files, Terminal, Editor, Settings |
 | Installer source | Downloads `cachyos-calamares-next` from the repo when launched | **Built into the ISO** (`qdrnt-calamares`, from the submodule), so it can't be swapped out |
 | Keyring | Re-initialised before the installer | `qdrnt-refresh-keyring`: **waits for NTP sync first**, rebuilds the keyring, installs the newest keyring packages, retries 3× |
 | ISO name / label / boot menu | `cachyos-…`, `COS_…`, "CachyOS" | `qdrnt-…`, `QDRNT_…`, "qdrnt" |
@@ -37,16 +37,20 @@ A new ISO is built automatically on the 1st of every month.
 | Package list | Downloaded from CachyOS's GitHub at install time | **Bundled** with the installer (reproducible) |
 | User shell | fish | **zsh** (also the default for users added later) |
 | Shell setup | powerlevel10k prompt | **oh-my-zsh + duellj** theme, zsh-autosuggestions, zsh-syntax-highlighting, and a new **"Zsh plugins" page** to pick oh-my-zsh plugins |
-| Browser | Firefox + language pack | **Helium**, set as the default browser |
+| Browser | Firefox + language pack | **Zen**, set as the default browser |
+| Extra repos | – | **[cidercollective]** (Cider), with its signing key bundled |
 | Groups | No `docker` or `libvirt` setup | User is added to **`docker`**, **`libvirt`** and **`kvm`** |
 | Multilib | Enabled | Enabled, and **re-checked** after install |
 | Kernels | `linux-cachyos`, `linux-cachyos-lts` | Same, plus the CachyOS-signed **Easy Anti-Cheat kernel** (`linux-cachyos-eac`), the **default boot entry** (systemd-boot, Limine, rEFInd on UEFI) |
 
 Extra package groups, all selected by default (you can untick them):
 
-- **qdrnt applications:** Helium, Telegram, Discord, Zed, paru, Proton Pass,
-  Proton VPN, Proton Mail Bridge, OBS Studio, GPU Screen Recorder + UI,
-  Flatpak + Flatseal, KDE Connect, Btrfs Assistant, Fira fonts
+- **qdrnt applications:** Zen, Cider, Telegram, Discord, Zed, paru, Proton
+  Pass, Proton VPN, Proton Mail Bridge, OBS Studio, GPU Screen Recorder + UI,
+  Flatpak + Flatseal, COSMIC Store, KDE Connect, LocalSend, Tailscale, Solaar,
+  profile-sync-daemon, Btrfs Assistant, CachyOS Recovery, GitHub CLI, rustup,
+  wl-clipboard, Fira fonts
+- **qdrnt creative:** GIMP, Krita, Kdenlive, Audacity, mpv
 - **qdrnt office:** Euro-Office (`euro-office-bin`), LibreOffice Fresh
 - **qdrnt containers:** Docker (+ compose, buildx), Distrobox
 - **qdrnt virtualization:** libvirt, QEMU (`qemu-desktop`), virt-manager,
@@ -67,9 +71,15 @@ Post-install setup (`qdrnt-setup`):
   Edit the `plugins=(...)` line later to change them.
 - **NVIDIA GPU detected:** installs **CUDA**. If Docker is installed, also
   installs `nvidia-container-toolkit` and configures Docker to use it.
-- **Flatpak:** adds the **Flathub** remote system-wide.
-- **Browser:** makes **Helium** the default (`/etc/xdg/mimeapps.list`,
+- **Flatpak:** adds the **Flathub** remote system-wide. On COSMIC, installs
+  the Caffeine, Cargo Watch, Dynamic Island, Clip Keep and Connected applets
+  from Flathub.
+- **Browser:** makes **Zen** the default (`/etc/xdg/mimeapps.list`,
   `BROWSER`).
+- **Tailscale / LocalSend / psd:** enables `tailscaled`, opens LocalSend's
+  port (53317 tcp+udp) in ufw, and enables `psd.service` for all users.
+- **Rust:** `~/.cargo/bin` is on `PATH` for every user
+  (`/etc/profile.d/qdrnt-cargo.sh` and `qdrnt.zsh`).
 - **Firewall:** KDE Connect ports are opened by CachyOS's standard ufw step.
 - **Easy Anti-Cheat (`qdrnt-eac`):** see below.
 

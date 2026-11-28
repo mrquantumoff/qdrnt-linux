@@ -24,8 +24,8 @@ updated by qdrnt.
 - **COSMIC live tweaks** (`etc/skel/.config/cosmic/`): screen-off and suspend
   timers are disabled, so the session never locks or sleeps. The dock pins
   "Install qdrnt" (`/usr/local/share/applications/qdrnt-install.desktop`),
-  Helium, Files, Terminal, Text Editor and Settings.
-- **Included:** Helium (no Firefox), zsh with `cachyos-zsh-config` as the live
+  Zen, Files, Terminal, Text Editor and Settings.
+- **Included:** Zen (no Firefox), zsh with `cachyos-zsh-config` as the live
   shell, Fira fonts, and gparted.
 - **Not included:** CUDA, Proton VPN and Proton Mail, the office suites, and
   gaming packages. Those are only installed onto the target system.
@@ -36,7 +36,7 @@ updated by qdrnt.
   `archlinux-keyring` and `cachyos-keyring`, and re-populates the keys. It
   retries up to 3 times.
 - **Installer:** `qdrnt-calamares` is built into the ISO. `calamares-online.sh`
-  no longer installs `cachyos-calamares-next` at launch, which would replace
+  no longer installs `cachyos-calamares` (formerly `-next`) at launch, which would replace
   the qdrnt configuration.
 
 ## Installed system (set in `calamares/`)
@@ -46,12 +46,15 @@ updated by qdrnt.
 - **Shell:** zsh with `cachyos-zsh-config`. Fish is removed. zsh is also the
   default for users added later (`/etc/default/useradd`).
 - **Package groups** (shown in the installer, all selected by default):
-  - **qdrnt applications:** helium-browser-bin, telegram-desktop, discord, zed,
-    paru, proton-pass, proton-vpn-gtk-app, protonmail-bridge, obs-studio,
+  - **qdrnt applications:** zen-browser-bin, cider, telegram-desktop, discord,
+    zed, paru, proton-pass, proton-vpn-gtk-app, protonmail-bridge, obs-studio,
     gpu-screen-recorder with gpu-screen-recorder-ui, flatpak with flatseal,
-    kdeconnect, btrfs-assistant, and the Fira fonts (ttf-fira-code,
+    cosmic-store, kdeconnect, localsend, tailscale, solaar,
+    profile-sync-daemon, btrfs-assistant, cachyos-recovery, github-cli, rustup,
+    wl-clipboard, and the Fira fonts (ttf-fira-code,
     ttf-firacode-nerd, ttf-fira-mono, ttf-fira-sans, otf-fira-mono,
     otf-fira-sans, otf-firamono-nerd)
+  - **qdrnt creative:** gimp, krita, kdenlive, audacity, mpv
   - **qdrnt office:** euro-office-bin, libreoffice-fresh
   - **qdrnt containers:** docker, docker-compose, docker-buildx, distrobox
   - **qdrnt virtualization:** libvirt, qemu-desktop, virt-manager, dnsmasq,
@@ -78,8 +81,16 @@ updated by qdrnt.
   - Enables `libvirtd.socket`, autostarts the default network, adds the user
     to `libvirt` and `kvm`, and allows `virbr0` in ufw (in `qdrnt-setup`, since
     the ufw step itself is now gucc's native `enable-ufw`).
-  - Adds the Flathub remote system-wide.
-  - Makes Helium the default browser (`/etc/xdg/mimeapps.list`, `BROWSER`).
+  - Adds the Flathub remote system-wide; on COSMIC, installs five COSMIC
+    applets from Flathub.
+  - Makes Zen the default browser (`/etc/xdg/mimeapps.list`, `BROWSER`).
+  - Enables `tailscaled`, opens LocalSend's port 53317 in ufw, enables
+    `psd.service` globally, and puts `~/.cargo/bin` on `PATH`.
+- **Third-party repo:** `shellprocess@qdrnt_repos` (`src/scripts/qdrnt-repos`)
+  runs after chwd and before `packages@online`. It adds `[cidercollective]` to
+  the target `pacman.conf` and imports the bundled key
+  (`src/scripts/cider-repo.asc`, fingerprint
+  `A0CD6B993438E22634450CDD2A236C3F42A61682`) so Cider can be installed.
 - **Easy Anti-Cheat:** on UEFI with systemd-boot, Limine or rEFInd, `pacstrap`
   adds `linux-cachyos-eac`, `systemd-boot-cachyos-signed`,
   `cachyos-eac-signing-key`, `sbctl`, `sbsigntools`, `tpm2-tools`
