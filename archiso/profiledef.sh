@@ -7,7 +7,6 @@ iso_publisher="qdrnt (based on CachyOS <https://cachyos.org>)"
 iso_application="qdrnt Live/Install medium"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="arch"
-buildmodes=('iso')
 ## GRUB
 bootmodes=('bios.syslinux' 'uefi.grub')
 ## systemd-boot

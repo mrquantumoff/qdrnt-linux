@@ -67,6 +67,7 @@ f2fs-tools
 fakeroot
 fatresize
 gcc
+ghostty-terminfo
 gnome-keyring
 gpart
 gparted
@@ -89,13 +90,13 @@ irssi
 iw
 iwd
 jfsutils
+kmscon-terminfo
 ldns
 less
 lftp
 libfido2
 libusb-compat
 libwnck3
-linux-atm
 linux-cachyos
 linux-cachyos-lts
 linux-cachyos-lts-nvidia-open
