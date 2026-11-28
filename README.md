@@ -60,8 +60,8 @@ Post-install setup (`qdrnt-setup`):
   group.
 - **libvirt:** enables `libvirtd.socket`, autostarts the `default` NAT
   network, adds the user to `libvirt` and `kvm`, and sets
-  `LIBVIRT_DEFAULT_URI=qemu:///system`. The ufw step lets traffic through
-  `virbr0`, so guests get DHCP and NAT.
+  `LIBVIRT_DEFAULT_URI=qemu:///system`. It also lets traffic through
+  `virbr0` in ufw, so guests get DHCP and NAT.
 - **zsh:** installs `/usr/local/share/qdrnt/qdrnt.zsh`. It writes `~/.zshrc`
   (and `/etc/skel/.zshrc`) with the plugins picked on the "Zsh plugins" page.
   Edit the `plugins=(...)` line later to change them.

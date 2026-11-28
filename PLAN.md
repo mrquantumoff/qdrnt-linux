@@ -11,7 +11,7 @@ updated by qdrnt.
 | Path | What |
 |---|---|
 | `archiso/` | Live ISO profile, a fork of [CachyOS-Live-ISO](https://github.com/CachyOS/CachyOS-Live-ISO) (remote `upstream`) |
-| `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (forked from CachyOS `cachyos-dev`) |
+| `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (tracks CachyOS `cachyos`) |
 | `pkgbuilds/qdrnt-calamares/` | Builds the installer package from the submodule's working tree |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
 | `scripts/wsl-build.sh`, `scripts/wsl-build.ps1` | Builds the ISO in the `cachyos` WSL distro |
@@ -76,7 +76,8 @@ updated by qdrnt.
     `cuda`. When Docker is installed, it also installs
     `nvidia-container-toolkit` and runs `nvidia-ctk runtime configure`.
   - Enables `libvirtd.socket`, autostarts the default network, adds the user
-    to `libvirt` and `kvm`, and allows `virbr0` in ufw.
+    to `libvirt` and `kvm`, and allows `virbr0` in ufw (in `qdrnt-setup`, since
+    the ufw step itself is now gucc's native `enable-ufw`).
   - Adds the Flathub remote system-wide.
   - Makes Helium the default browser (`/etc/xdg/mimeapps.list`, `BROWSER`).
 - **Easy Anti-Cheat:** on UEFI with systemd-boot, Limine or rEFInd, `pacstrap`
@@ -138,8 +139,9 @@ set, the whole ISO is also uploaded there and linked from the release notes.
 
 - **Live ISO:** `git fetch upstream && git merge upstream/master`. Expect
   conflicts in `packages_desktop.x86_64` and `util-iso.sh`.
-- **Installer:** in `calamares/`, run `git fetch upstream && git rebase
-  upstream/cachyos-dev`. Add the remote first with `git remote add upstream
+- **Installer:** in `calamares/`, run `git fetch upstream && git merge
+  upstream/cachyos` (CachyOS's default branch; `cachyos-dev` is no longer
+  updated). Add the remote first with `git remote add upstream
   https://github.com/CachyOS/cachyos-calamares`. Then push to the fork and
   commit the new submodule pointer here.
 - **Installer package:** compare `pkgbuilds/qdrnt-calamares/PKGBUILD` against

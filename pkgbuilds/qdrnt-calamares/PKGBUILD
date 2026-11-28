@@ -1,20 +1,21 @@
 # qdrnt build of the CachyOS Calamares installer, from the ../../calamares submodule.
-# Based on CachyOS-PKGBUILDS/cachyos-calamares (cachyos-calamares-next).
+# Based on CachyOS-PKGBUILDS/cachyos-calamares.
 # Maintainer: Peter Jung ptr1337 <admin@ptr1337.dev>
 # Maintainer: Vladislav Nepogodin <nepogodin.vlad@gmail.com>
 # Contributor: Philip Müller <philm[at]manjaro[dog]org>
 
 pkgname=qdrnt-calamares
 pkgver=3.4.2
-pkgrel=13
+pkgrel=14
 pkgdesc='Distribution-independent installer framework'
 arch=('x86_64')
 license=(GPL-3.0-or-later)
 url="https://github.com/mrquantumoff/cachyos-calamares"
-conflicts=('calamares' 'cachyos-calamares-next')
-provides=('calamares' 'cachyos-calamares-next')
+conflicts=('calamares' 'cachyos-calamares' 'cachyos-calamares-next')
+provides=('calamares' 'cachyos-calamares' 'cachyos-calamares-next')
 depends=(
   boost-libs
+  cachyos-installer-libs # gucc backend (gucc@* jobs)
   ckbcomp
   cryptsetup
   dmidecode
@@ -91,6 +92,7 @@ build() {
         -DWITH_APPSTREAM=OFF \
         -DWITH_PYBIND11=OFF \
         -DWITH_QT6=ON \
+        -DWITH_CACHYOS_INSTALLER=ON \
         -DSKIP_MODULES="dracut dracutlukscfg \
         dummycpp dummyprocess dummypython dummypythonqt \
         finishedq keyboardq license localeq notesqml oemid \
