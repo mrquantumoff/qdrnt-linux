@@ -78,6 +78,12 @@ Post-install setup (`qdrnt-setup`):
   `BROWSER`).
 - **Tailscale / LocalSend / psd:** enables `tailscaled`, opens LocalSend's
   port (53317 tcp+udp) in ufw, and enables `psd.service` for all users.
+- **AUR packages (`qdrnt-aur`):** clones and builds `audioclock`, `seuil-git`
+  (its user service enabled for everyone) and `waywallen-display` from the
+  AUR during the install, so they are always the current versions. The
+  waywallen plugin matches the desktop: `plasma-wallpaper-waywallen` on KDE,
+  `gnome-shell-extension-waywallen` on GNOME, the layer-shell display on
+  COSMIC. The waywallen daemon comes from Flathub. A failed build is skipped.
 - **Rust:** `~/.cargo/bin` is on `PATH` for every user
   (`/etc/profile.d/qdrnt-cargo.sh` and `qdrnt.zsh`).
 - **Firewall:** KDE Connect ports are opened by CachyOS's standard ufw step.

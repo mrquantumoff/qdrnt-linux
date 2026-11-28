@@ -86,6 +86,13 @@ updated by qdrnt.
   - Makes Zen the default browser (`/etc/xdg/mimeapps.list`, `BROWSER`).
   - Enables `tailscaled`, opens LocalSend's port 53317 in ufw, enables
     `psd.service` globally, and puts `~/.cargo/bin` on `PATH`.
+- **AUR at install time:** `src/scripts/qdrnt-aur` (from
+  `shellprocess@qdrnt_setup`) builds `audioclock`, `seuil-git` and
+  `waywallen-display` in the target as a temporary `qdrnt-aur` user. Make
+  dependencies it installs are removed again. Split packages are picked by
+  desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`,
+  `gnome-shell-extension-waywallen` with `gnome-shell`. It also installs
+  `org.waywallen.waywallen` from Flathub. Nothing is prebuilt into the ISO.
 - **Third-party repo:** `shellprocess@qdrnt_repos` (`src/scripts/qdrnt-repos`)
   runs after chwd and before `packages@online`. It adds `[cidercollective]` to
   the target `pacman.conf` and imports the bundled key
