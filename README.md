@@ -36,6 +36,9 @@ A new ISO is built automatically on the 1st of every month.
 | Desktop choices | ~17 desktops and window managers, KDE is the default | **COSMIC (default), KDE Plasma, GNOME** only |
 | Package list | Downloaded from CachyOS's GitHub at install time | **Bundled** with the installer (reproducible) |
 | User shell | fish | **zsh** (also the default for users added later) |
+| sudo | `sudo` | **`sudo-rs`** (the Rust rewrite, same sudoers files) |
+| AppArmor | Not installed | **Installed and enabled** on the regular boot entries (`lsm=` includes `apparmor`). The EAC entry keeps CachyOS's own `lsm=` without it |
+| KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **qdrnt global theme:** Breeze Dark, Papirus-Dark icons, Fira fonts, a top bar with a centred clock and a floating dock, waywallen wallpaper, Better Blur DX and rounded corners (when their AUR builds succeed) |
 | Shell setup | powerlevel10k prompt | **oh-my-zsh + duellj** theme, zsh-autosuggestions, zsh-syntax-highlighting, and a new **"Zsh plugins" page** to pick oh-my-zsh plugins |
 | Browser | Firefox + language pack | **Zen**, set as the default browser |
 | Extra repos | – | **[cidercollective]** (Cider), with its signing key bundled |
@@ -47,16 +50,22 @@ Extra package groups, all selected by default (you can untick them):
 
 - **qdrnt applications:** Zen, Cider, Telegram, Discord, Zed, paru, Proton
   Pass, Proton VPN, Proton Mail Bridge, OBS Studio, GPU Screen Recorder + UI,
-  Flatpak + Flatseal, COSMIC Store, KDE Connect, LocalSend, Tailscale, Solaar,
-  profile-sync-daemon, Btrfs Assistant, CachyOS Recovery, GitHub CLI, rustup,
-  wl-clipboard, Fira fonts
+  Flatpak + Flatseal, COSMIC Store, KDE Connect, LocalSend, Quick Share
+  (`r-quick-share`), Tailscale, Solaar, profile-sync-daemon, Btrfs Assistant,
+  CachyOS Recovery, cachy-update, bpftune, dmemcg-booster, DBeaver, GitHub
+  CLI, rustup, wl-clipboard, Fira fonts
 - **qdrnt creative:** GIMP, Krita, Kdenlive, Audacity, mpv
 - **qdrnt office:** Euro-Office (`euro-office-bin`), LibreOffice Fresh
 - **qdrnt containers:** Docker (+ compose, buildx), Distrobox
 - **qdrnt virtualization:** libvirt, QEMU (`qemu-desktop`), virt-manager,
   dnsmasq, OVMF (UEFI guests), swtpm (TPM for Windows 11 guests)
 - **qdrnt gaming:** `cachyos-gaming-meta`, `cachyos-gaming-applications`, Epic
-  Games Launcher, ProtonPlus, MangoHud (+ lib32), GOverlay
+  Games Launcher, Heroic, ProtonPlus, MangoHud (+ lib32), GOverlay
+
+The KDE Plasma desktop choice also installs Okular, Dolphin plugins, Discover,
+Kup, Plasma Vault, Plasma Foreground Booster, the kwi terminal and the Papirus
+icons. It no longer installs `cachyos-kde-settings` or `cachy-update` (now in
+qdrnt applications).
 
 Post-install setup (`qdrnt-setup`):
 
@@ -69,7 +78,7 @@ Post-install setup (`qdrnt-setup`):
 - **zsh:** installs `/usr/local/share/qdrnt/qdrnt.zsh`. It writes `~/.zshrc`
   (and `/etc/skel/.zshrc`) with the plugins picked on the "Zsh plugins" page.
   Edit the `plugins=(...)` line later to change them.
-- **NVIDIA GPU detected:** installs **CUDA**. If Docker is installed, also
+- **NVIDIA GPU detected:** installs **CUDA** and **cuDNN**. If Docker is installed, also
   installs `nvidia-container-toolkit` and configures Docker to use it.
 - **Flatpak:** adds the **Flathub** remote system-wide. On COSMIC, installs
   the Caffeine, Cargo Watch, Dynamic Island, Clip Keep and Connected applets
@@ -78,12 +87,30 @@ Post-install setup (`qdrnt-setup`):
   `BROWSER`).
 - **Tailscale / LocalSend / psd:** enables `tailscaled`, opens LocalSend's
   port (53317 tcp+udp) in ufw, and enables `psd.service` for all users.
+- **AppArmor / tuning / updates:** enables `apparmor.service`,
+  `bpftune.service`, `dmemcg-booster-system.service` (plus the user service
+  for everyone) and cachy-update's `arch-update.timer` for everyone.
 - **AUR packages (`qdrnt-aur`):** clones and builds `audioclock`, `seuil-git`
-  (its user service enabled for everyone) and `waywallen-display` from the
-  AUR during the install, so they are always the current versions. The
-  waywallen plugin matches the desktop: `plasma-wallpaper-waywallen` on KDE,
+  (its user service enabled for everyone), `zapfast-bin`, `parabolic`,
+  `spicetify-cli` and `waywallen-display` from the AUR during the install, so
+  they are always the current versions. The waywallen plugin matches the
+  desktop: `plasma-wallpaper-waywallen` on KDE,
   `gnome-shell-extension-waywallen` on GNOME, the layer-shell display on
-  COSMIC. The waywallen daemon comes from Flathub. A failed build is skipped.
+  COSMIC. On KDE it also builds the `kwin-effects-better-blur-dx` and
+  `kwin-effect-rounded-corners-git` KWin effects. The waywallen daemon comes
+  from Flathub. A failed build is skipped.
+- **KDE Plasma defaults (`qdrnt-kde`):** installs the `org.qdrnt.desktop`
+  global theme to `/usr/local/share/plasma/look-and-feel/` and writes
+  `/etc/xdg/kdeglobals`, `kwinrc` and `breezerc`. Every user gets Breeze Dark
+  with an accent colour from the wallpaper, Papirus-Dark icons, Fira Sans /
+  FiraCode Nerd fonts, kwi as the terminal, no window side borders, and Meta
+  opening KRunner. The panel layout is a floating 40 px top bar (pager, app
+  menu, centred clock, tray, logout) and a floating dock that moves out of
+  the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the
+  waywallen wallpaper (its daemon starts on login) and Better Blur DX and
+  rounded corners are on, each only when its build or Flatpak install
+  succeeded. These are system defaults, so anything changed in
+  System Settings wins.
 - **Rust:** `~/.cargo/bin` is on `PATH` for every user
   (`/etc/profile.d/qdrnt-cargo.sh` and `qdrnt.zsh`).
 - **Firewall:** KDE Connect ports are opened by CachyOS's standard ufw step.

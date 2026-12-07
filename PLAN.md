@@ -50,7 +50,8 @@ updated by qdrnt.
     zed, paru, proton-pass, proton-vpn-gtk-app, protonmail-bridge, obs-studio,
     gpu-screen-recorder with gpu-screen-recorder-ui, flatpak with flatseal,
     cosmic-store, kdeconnect, localsend, tailscale, solaar,
-    profile-sync-daemon, btrfs-assistant, cachyos-recovery, github-cli, rustup,
+    profile-sync-daemon, btrfs-assistant, cachyos-recovery, cachy-update,
+    bpftune-git, dmemcg-booster, r-quick-share, dbeaver, github-cli, rustup,
     wl-clipboard, and the Fira fonts (ttf-fira-code,
     ttf-firacode-nerd, ttf-fira-mono, ttf-fira-sans, otf-fira-mono,
     otf-fira-sans, otf-firamono-nerd)
@@ -60,7 +61,18 @@ updated by qdrnt.
   - **qdrnt virtualization:** libvirt, qemu-desktop, virt-manager, dnsmasq,
     edk2-ovmf, swtpm
   - **qdrnt gaming:** cachyos-gaming-meta, cachyos-gaming-applications,
-    epic-games-launcher-bin, protonplus, mangohud with lib32-mangohud, goverlay
+    epic-games-launcher-bin, heroic-games-launcher, protonplus, mangohud with
+    lib32-mangohud, goverlay
+  - **KDE-Desktop** adds okular, dolphin-plugins, discover, kup, kwi,
+    plasma-vault, plasma-foreground-booster and papirus-icon-theme, and drops
+    `cachyos-kde-settings` (its `/etc/skel` configs would override the
+    qdrnt KDE defaults below).
+- **pacstrap:** `sudo-rs` replaces `sudo` (it provides and conflicts with
+  `sudo`), and `apparmor` is always installed.
+- **AppArmor:** `bootloader.conf` `kernelParams` and `grubcfg.conf`
+  `kernel_params` add `lsm=landlock,lockdown,yama,integrity,apparmor,bpf`.
+  `qdrnt-eac` drops any inherited `lsm=` and writes CachyOS's EAC list, so
+  AppArmor stays off on the EAC entry only.
 - **The "Firefox and language package" group is removed.**
 - **Zsh plugins page** (`packagechooser@zshplugins`, legacy method): the
   selection reaches `qdrnt-setup` as `${gs[packagechooser_zshplugins]}`,
@@ -76,7 +88,7 @@ updated by qdrnt.
   - Enables `docker.socket` and adds the user to the `docker` group. The group
     is also created up front in `users.conf`.
   - If an NVIDIA display controller is present (PCI vendor `0x10de`), installs
-    `cuda`. When Docker is installed, it also installs
+    `cuda` and `cudnn`. When Docker is installed, it also installs
     `nvidia-container-toolkit` and runs `nvidia-ctk runtime configure`.
   - Enables `libvirtd.socket`, autostarts the default network, adds the user
     to `libvirt` and `kvm`, and allows `virbr0` in ufw (in `qdrnt-setup`, since
@@ -86,13 +98,35 @@ updated by qdrnt.
   - Makes Zen the default browser (`/etc/xdg/mimeapps.list`, `BROWSER`).
   - Enables `tailscaled`, opens LocalSend's port 53317 in ufw, enables
     `psd.service` globally, and puts `~/.cargo/bin` on `PATH`.
+  - Enables `apparmor.service`, `bpftune.service`,
+    `dmemcg-booster-system.service`, and globally `dmemcg-booster-user.service`
+    and `arch-update.timer`.
 - **AUR at install time:** `src/scripts/qdrnt-aur` (from
-  `shellprocess@qdrnt_setup`) builds `audioclock`, `seuil-git` and
-  `waywallen-display` in the target as a temporary `qdrnt-aur` user. Make
+  `shellprocess@qdrnt_setup`) builds `audioclock`, `seuil-git`, `zapfast-bin`,
+  `parabolic`, `spicetify-cli`, `waywallen-display` and, when `kwin` is
+  installed, `kwin-effects-better-blur-dx` and
+  `kwin-effect-rounded-corners-git` in the target as a temporary `qdrnt-aur` user. Make
   dependencies it installs are removed again. Split packages are picked by
   desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`,
   `gnome-shell-extension-waywallen` with `gnome-shell`. It also installs
   `org.waywallen.waywallen` from Flathub. Nothing is prebuilt into the ISO.
+- **KDE defaults:** `src/scripts/qdrnt-kde` runs after `qdrnt-aur` when
+  `plasma-workspace` is installed. It writes the `org.qdrnt.desktop`
+  look-and-feel package to `/usr/local/share/plasma/look-and-feel/` and sets it
+  as `LookAndFeelPackage` in `/etc/xdg/kdeglobals`. Its `contents/defaults`
+  (Breeze Dark, Papirus-Dark, Breeze cursors) is copied to
+  `~/.config/kdedefaults` at login, which comes before `/etc/xdg` in
+  `XDG_CONFIG_DIRS`. Its layout script builds the top bar and dock for users
+  without a panel layout, and switches the wallpaper to `org.waywallen.kde`
+  only if `plasma-wallpaper-waywallen` was built and the Flatpak daemon is
+  installed. Then it also autostarts the daemon on KDE
+  (`/etc/xdg/autostart/org.waywallen.waywallen.desktop` running
+  `/usr/local/bin/qdrnt-waywallen-daemon`), since the plugin only shows what
+  the daemon sends. `/etc/xdg/kdeglobals` also
+  carries the fonts, the accent colour from the wallpaper and the Breeze Dark
+  colour groups. `/etc/xdg/kwinrc` and `breezerc` carry the effect settings,
+  borders and Meta-for-KRunner. Effect keys are only written for the effects
+  that were built.
 - **Third-party repo:** `shellprocess@qdrnt_repos` (`src/scripts/qdrnt-repos`)
   runs after chwd and before `packages@online`. It adds `[cidercollective]` to
   the target `pacman.conf` and imports the bundled key
@@ -169,5 +203,5 @@ set, the whole ISO is also uploaded there and linked from the release notes.
 
 - **Snapshots:** snapper with snap-pac, or limine-snapper-sync (btrfs-assistant
   is already installed).
-- **More apps:** heroic-games-launcher, vesktop (Discord with working Wayland
-  screen share), localsend, and podman-desktop.
+- **More apps:** vesktop (Discord with working Wayland screen share) and
+  podman-desktop.
