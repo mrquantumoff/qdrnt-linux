@@ -23,7 +23,6 @@ cachyos-rate-mirrors
 cachyos-settings
 cachyos-v3-mirrorlist
 cachyos-v4-mirrorlist
-cachyos-zsh-config
 chwd
 ckbcomp
 clonezilla
@@ -66,6 +65,7 @@ exfatprogs
 f2fs-tools
 fakeroot
 fatresize
+fzf
 gcc
 ghostty-terminfo
 gnome-keyring
@@ -138,6 +138,7 @@ ntp
 nvidia-utils
 nvme-cli
 occt
+oh-my-zsh-git
 open-iscsi
 open-vm-tools
 opendesktop-fonts
@@ -153,6 +154,7 @@ parted
 partimage
 paru
 pcsclite
+pkgfile
 pipewire
 pipewire-alsa
 pipewire-jack
@@ -214,3 +216,6 @@ xorg-xwayland
 zen-browser-bin
 zfs-utils
 zsh
+zsh-autosuggestions
+zsh-completions
+zsh-syntax-highlighting

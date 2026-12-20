@@ -83,8 +83,19 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/sourceforge
           chmod 600 ~/.ssh/sourceforge
-          ssh-keyscan -t ed25519,rsa "$SF_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-          ssh_cmd="ssh -i $HOME/.ssh/sourceforge -o BatchMode=yes"
+          # Verify scanned host keys against SourceForge's official SHA256 fingerprints
+          # (https://sourceforge.net/p/forge/documentation/SSH%20Key%20Fingerprints/).
+          tmp_keys="$(mktemp)"
+          ssh-keyscan -t ed25519,rsa "$SF_HOST" > "$tmp_keys" 2>/dev/null
+          if ! ssh-keygen -lf "$tmp_keys" | grep -qE 'SHA256:(209BDmH3jsRyO9UeGPPgLWPSegKmYCBIya0nR/AWWCY|xB2rnn0NUjZ/E0IXQp4gyPqc7U7gjcw7G26RhkDyk90)'; then
+            echo "::error::SourceForge SSH host key fingerprint mismatch for $SF_HOST"
+            ssh-keygen -lf "$tmp_keys" || true
+            rm -f "$tmp_keys" ~/.ssh/sourceforge
+            exit 1
+          fi
+          cat "$tmp_keys" >> ~/.ssh/known_hosts
+          rm -f "$tmp_keys"
+          ssh_cmd="ssh -i $HOME/.ssh/sourceforge -o BatchMode=yes -o StrictHostKeyChecking=yes"
 
           iso="$(ls out/desktop/qdrnt-*.iso)"
           name="$(basename "$iso")"

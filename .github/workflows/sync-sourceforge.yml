@@ -33,8 +33,13 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/sourceforge
           chmod 600 ~/.ssh/sourceforge
-          ssh-keyscan -t ed25519,rsa git.code.sf.net >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/sourceforge -o BatchMode=yes"
+          # Pinned official SourceForge host keys for git.code.sf.net
+          # (https://sourceforge.net/p/forge/documentation/SSH%20Key%20Fingerprints/).
+          cat >> ~/.ssh/known_hosts <<'EOF'
+          git.code.sf.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGObtXLh/mZom0pXjE5Mu211O+JvtzolqdNKVA+XJ466
+          git.code.sf.net ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAoMesJ60dow5VqNsIqIQMBNmSYz6txSC5YSUXzPNWV4VIWTWdqbQoQuIu+oYGhBMoeaSWWCiVIDTwFDzQXrq8CwmyxWp+2TTuscKiOw830N2ycIVmm3ha0x6VpRGm37yo+z+bkQS3m/sE7bkfTU72GbeKufFHSv1VLnVy9nmJKFOraeKSHP/kjmatj9aC7Q2n8QzFWWjzMxVGg79TUs7sjm5KrtytbxfbLbKtrkn8OXsRy1ib9hKgOwg+8cRjwKbSXVrNw/HM+MJJWp9fHv2yzWmL8B6fKoskslA0EjNxa6d76gvIxwti89/8Y6xlhR0u65u1AiHTX9Q4BVsXcBZUDw==
+          EOF
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/sourceforge -o BatchMode=yes -o StrictHostKeyChecking=yes"
 
           # All GitHub branches become branches on SourceForge; branches and
           # tags deleted on GitHub are pruned there too.

@@ -1,11 +1,9 @@
 # remove from airootfs!
-# Live ISO build only: give liveuser the qdrnt zsh setup (oh-my-zsh, duellj)
-# instead of cachyos-zsh-config's powerlevel10k .zshrc.
+# Live ISO build only: give liveuser the qdrnt zsh setup (oh-my-zsh, duellj).
 [Trigger]
 Operation = Install
 Operation = Upgrade
 Type = Package
-Target = cachyos-zsh-config
 Target = qdrnt-calamares
 
 [Action]

@@ -37,7 +37,7 @@ A new ISO is built automatically on the 1st of every month.
 | Package list | Downloaded from CachyOS's GitHub at install time | **Bundled** with the installer (reproducible) |
 | User shell | fish | **zsh** (also the default for users added later) |
 | sudo | `sudo` | **`sudo-rs`** (the Rust rewrite, same sudoers files) |
-| AppArmor | Not installed | **Installed and enabled** on the regular boot entries (`lsm=` includes `apparmor`). The EAC entry keeps CachyOS's own `lsm=` without it |
+| AppArmor | Not installed | **`apparmor` + `apparmor.d`** installed and enabled on the regular boot entries (`lsm=` includes `apparmor`). The EAC entry keeps CachyOS's own `lsm=` without it |
 | KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **qdrnt global theme:** Breeze Dark, Papirus-Dark icons, Fira fonts, a top bar with a centred clock and a floating dock, waywallen wallpaper, Better Blur DX and rounded corners (when their AUR builds succeed) |
 | Shell setup | powerlevel10k prompt | **oh-my-zsh + duellj** theme, zsh-autosuggestions, zsh-syntax-highlighting, and a new **"Zsh plugins" page** to pick oh-my-zsh plugins |
 | Browser | Firefox + language pack | **Zen**, set as the default browser |
@@ -61,6 +61,7 @@ Extra package groups, all selected by default (you can untick them):
   dnsmasq, OVMF (UEFI guests), swtpm (TPM for Windows 11 guests)
 - **qdrnt gaming:** `cachyos-gaming-meta`, `cachyos-gaming-applications`, Epic
   Games Launcher, Heroic, ProtonPlus, MangoHud (+ lib32), GOverlay
+- **qdrnt CUDA (opt-in, unselected by default):** CUDA and cuDNN
 
 The KDE Plasma desktop choice also installs Okular, Dolphin plugins, Discover,
 Kup, Plasma Vault, Plasma Foreground Booster, the kwi terminal and the Papirus
@@ -78,21 +79,34 @@ Post-install setup (`qdrnt-setup`):
 - **zsh:** installs `/usr/local/share/qdrnt/qdrnt.zsh`. It writes `~/.zshrc`
   (and `/etc/skel/.zshrc`) with the plugins picked on the "Zsh plugins" page.
   Edit the `plugins=(...)` line later to change them.
-- **NVIDIA GPU detected:** installs **CUDA** and **cuDNN**. If Docker is installed, also
-  installs `nvidia-container-toolkit` and configures Docker to use it.
-- **Flatpak:** adds the **Flathub** remote system-wide. On COSMIC, installs
-  the Caffeine, Cargo Watch, Dynamic Island, Clip Keep and Connected applets
-  from Flathub.
+- **NVIDIA GPU detected:** if Docker is installed, installs
+  `nvidia-container-toolkit` and configures Docker to use it. **CUDA** and
+  **cuDNN** are opt-in via the **qdrnt CUDA** package group.
+- **Flatpak:** adds the **Flathub** remote system-wide and installs **Spotify**
+  (`com.spotify.Client`). On COSMIC, installs the Caffeine, Cargo Watch,
+  Dynamic Island, Clip Keep and Connected applets from Flathub.
 - **Browser:** makes **Zen** the default (`/etc/xdg/mimeapps.list`,
   `BROWSER`).
 - **Tailscale / LocalSend / psd:** enables `tailscaled`, opens LocalSend's
   port (53317 tcp+udp) in ufw, and enables `psd.service` for all users.
-- **AppArmor / tuning / updates:** enables `apparmor.service`,
-  `bpftune.service`, `dmemcg-booster-system.service` (plus the user service
-  for everyone) and cachy-update's `arch-update.timer` for everyone.
+- **Snapshots:** on Btrfs installs, installs `cachyos-snapper-support`,
+  `snapper`, `snap-pac` and `btrfs-assistant` (plus `limine-snapper-sync`,
+  `grub-btrfs-support` or `refind-btrfs` per bootloader) and enables
+  `snapper-timeline.timer`, `snapper-cleanup.timer` and
+  `limine-snapper-sync.service`.
+- **AppArmor / tuning / updates:** enables `apparmor.service` (with
+  `apparmor.d` profiles), `bpftune.service`, `dmemcg-booster-system.service`
+  (plus the user service for everyone) and cachy-update's `arch-update.timer`
+  for everyone.
+- **MangoHud:** installs the bundled `MangoHud.conf` (top-right Fira Sans HUD
+  with GPU/CPU/RAM/FPS stats) to `~/.config/MangoHud/MangoHud.conf` and
+  `/etc/skel/.config/MangoHud/MangoHud.conf`.
 - **AUR packages (`qdrnt-aur`):** clones and builds `audioclock`, `seuil-git`
   (its user service enabled for everyone), `zapfast-bin`, `parabolic`,
-  `spicetify-cli` and `waywallen-display` from the AUR during the install, so
+  `spicetify-cli` (with Spicetify Marketplace plus the latest
+  `beautiful-lyrics` and `spicy-lyrics` extensions configured and applied for
+  the user's Flatpak Spotify) and
+  `waywallen-display` from the AUR during the install, so
   they are always the current versions. The waywallen plugin matches the
   desktop: `plasma-wallpaper-waywallen` on KDE,
   `gnome-shell-extension-waywallen` on GNOME, the layer-shell display on

@@ -43,9 +43,11 @@ for pkgdir in "$src_dir"/pkgbuilds/*/; do
 
     # Install build dependencies as root (makepkg -s would need sudo for the build user).
     mapfile -t deps < <(
+        # shellcheck disable=SC2034
         startdir="$pkgdir"
         # shellcheck disable=SC1091
         source "$pkgdir/PKGBUILD"
+        # shellcheck disable=SC2154
         printf '%s\n' "${depends[@]}" "${makedepends[@]}"
     )
     pacman -S --noconfirm --needed "${deps[@]}"

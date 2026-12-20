@@ -1,0 +1,79 @@
+name: Lint & Validate
+# Fast checks on every push and PR: shellcheck, YAML/Calamares config syntax,
+# Python syntax, PKGBUILD syntax, and package list hygiene.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Check submodule and PKGBUILD syntax
+        run: |
+          set -euo pipefail
+          test -f calamares/CMakeLists.txt
+          bash -n pkgbuilds/qdrnt-calamares/PKGBUILD
+
+      - name: ShellCheck scripts
+        run: |
+          set -euo pipefail
+          shellcheck -S warning \
+            scripts/*.sh \
+            calamares/src/scripts/qdrnt-setup \
+            calamares/src/scripts/qdrnt-aur \
+            calamares/src/scripts/qdrnt-eac \
+            calamares/src/scripts/qdrnt-kde \
+            calamares/src/scripts/qdrnt-repos
+
+      - name: Validate YAML and Calamares configs
+        run: |
+          python3 - <<'PY'
+          import glob, sys, yaml
+
+          paths = sorted(set(
+              glob.glob(".github/workflows/*.yml")
+              + [
+                  "calamares/settings_online.conf",
+                  "calamares/settings_offline.conf",
+                  "calamares/src/modules/netinstall/netinstall.yaml",
+                  "calamares/src/modules/pacstrap/pacstrap.conf",
+                  "calamares/src/modules/shellprocess/shellprocess_qdrnt_setup.conf",
+                  "calamares/src/modules/shellprocess/shellprocess_qdrnt_repos.conf",
+                  "calamares/src/modules/bootloader/bootloader.conf",
+                  "calamares/src/modules/grubcfg/grubcfg.conf",
+              ]
+          ))
+
+          failed = False
+          for p in paths:
+              try:
+                  with open(p, encoding="utf-8") as f:
+                      list(yaml.safe_load_all(f))
+              except Exception as e:
+                  print(f"YAML error in {p}: {e}", file=sys.stderr)
+                  failed = True
+          if failed:
+              sys.exit(1)
+          print(f"Validated {len(paths)} YAML files.")
+          PY
+
+      - name: Validate Python scripts and package list
+        run: |
+          set -euo pipefail
+          python3 -m py_compile calamares/src/modules/pacstrap/main.py
+          dupes="$(grep -v '^[[:space:]]*\(#\|$\)' archiso/packages_desktop.x86_64 | sort | uniq -d)"
+          if [[ -n "$dupes" ]]; then
+            echo "Duplicate packages in archiso/packages_desktop.x86_64:" >&2
+            echo "$dupes" >&2
+            exit 1
+          fi

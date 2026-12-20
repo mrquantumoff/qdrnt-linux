@@ -25,8 +25,8 @@ updated by qdrnt.
   timers are disabled, so the session never locks or sleeps. The dock pins
   "Install qdrnt" (`/usr/local/share/applications/qdrnt-install.desktop`),
   Zen, Files, Terminal, Text Editor and Settings.
-- **Included:** Zen (no Firefox), zsh with `cachyos-zsh-config` as the live
-  shell, Fira fonts, and gparted.
+- **Included:** Zen (no Firefox), zsh with oh-my-zsh (`qdrnt.zsh`, no
+  `cachyos-zsh-config`), Fira fonts, and gparted.
 - **Not included:** CUDA, Proton VPN and Proton Mail, the office suites, and
   gaming packages. Those are only installed onto the target system.
 - **ISO naming:** file `qdrnt-desktop-linux-<date>.iso`, volume label
@@ -43,8 +43,11 @@ updated by qdrnt.
 
 - **Desktops:** COSMIC (default), KDE Plasma, or GNOME. All other desktops are
   removed.
-- **Shell:** zsh with `cachyos-zsh-config`. Fish is removed. zsh is also the
-  default for users added later (`/etc/default/useradd`).
+- **Shell:** zsh with oh-my-zsh (`qdrnt.zsh`, `oh-my-zsh-git`,
+  `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-completions`, `fzf`,
+  `pkgfile`). Fish and `cachyos-zsh-config` are removed so package updates
+  never overwrite `/etc/skel/.zshrc`. zsh is also the default for users added
+  later (`/etc/default/useradd`).
 - **Package groups** (shown in the installer, all selected by default):
   - **qdrnt applications:** zen-browser-bin, cider, telegram-desktop, discord,
     zed, paru, proton-pass, proton-vpn-gtk-app, protonmail-bridge, obs-studio,
@@ -63,12 +66,16 @@ updated by qdrnt.
   - **qdrnt gaming:** cachyos-gaming-meta, cachyos-gaming-applications,
     epic-games-launcher-bin, heroic-games-launcher, protonplus, mangohud with
     lib32-mangohud, goverlay
+  - **qdrnt CUDA (opt-in, unselected by default):** cuda, cudnn
   - **KDE-Desktop** adds okular, dolphin-plugins, discover, kup, kwi,
     plasma-vault, plasma-foreground-booster and papirus-icon-theme, and drops
     `cachyos-kde-settings` (its `/etc/skel` configs would override the
     qdrnt KDE defaults below).
 - **pacstrap:** `sudo-rs` replaces `sudo` (it provides and conflicts with
-  `sudo`), and `apparmor` is always installed.
+  `sudo`), and `apparmor` + `apparmor.d` are always installed. On Btrfs roots,
+  `cachyos-snapper-support`, `snapper`, `snap-pac` and `btrfs-assistant` are
+  always installed (alongside `limine-snapper-sync`, `grub-btrfs-support` or
+  `refind-btrfs` for those bootloaders).
 - **AppArmor:** `bootloader.conf` `kernelParams` and `grubcfg.conf`
   `kernel_params` add `lsm=landlock,lockdown,yama,integrity,apparmor,bpf`.
   `qdrnt-eac` drops any inherited `lsm=` and writes CachyOS's EAC list, so
@@ -87,23 +94,30 @@ updated by qdrnt.
 - **The `qdrnt-setup` post-install script:**
   - Enables `docker.socket` and adds the user to the `docker` group. The group
     is also created up front in `users.conf`.
-  - If an NVIDIA display controller is present (PCI vendor `0x10de`), installs
-    `cuda` and `cudnn`. When Docker is installed, it also installs
-    `nvidia-container-toolkit` and runs `nvidia-ctk runtime configure`.
+  - If an NVIDIA display controller is present (PCI vendor `0x10de`) and
+    Docker is installed, installs `nvidia-container-toolkit` and runs
+    `nvidia-ctk runtime configure`. (`cuda` and `cudnn` are opt-in via the
+    **qdrnt CUDA** netinstall group.)
   - Enables `libvirtd.socket`, autostarts the default network, adds the user
     to `libvirt` and `kvm`, and allows `virbr0` in ufw (in `qdrnt-setup`, since
     the ufw step itself is now gucc's native `enable-ufw`).
-  - Adds the Flathub remote system-wide; on COSMIC, installs five COSMIC
-    applets from Flathub.
+  - Adds the Flathub remote system-wide, installs Spotify (`com.spotify.Client`),
+    and on COSMIC installs five COSMIC applets from Flathub.
   - Makes Zen the default browser (`/etc/xdg/mimeapps.list`, `BROWSER`).
   - Enables `tailscaled`, opens LocalSend's port 53317 in ufw, enables
     `psd.service` globally, and puts `~/.cargo/bin` on `PATH`.
+  - Enables `snapper-timeline.timer`, `snapper-cleanup.timer` and (when
+    installed) `limine-snapper-sync.service`.
   - Enables `apparmor.service`, `bpftune.service`,
     `dmemcg-booster-system.service`, and globally `dmemcg-booster-user.service`
     and `arch-update.timer`.
+  - Installs the bundled `MangoHud.conf` to `~/.config/MangoHud/MangoHud.conf`
+    and `/etc/skel/.config/MangoHud/MangoHud.conf` when `mangohud` is installed.
 - **AUR at install time:** `src/scripts/qdrnt-aur` (from
   `shellprocess@qdrnt_setup`) builds `audioclock`, `seuil-git`, `zapfast-bin`,
-  `parabolic`, `spicetify-cli`, `waywallen-display` and, when `kwin` is
+  `parabolic`, `spicetify-cli` (and installs Spicetify Marketplace plus the
+  latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's
+  Flatpak Spotify), `waywallen-display` and, when `kwin` is
   installed, `kwin-effects-better-blur-dx` and
   `kwin-effect-rounded-corners-git` in the target as a temporary `qdrnt-aur` user. Make
   dependencies it installs are removed again. Split packages are picked by
@@ -201,7 +215,5 @@ set, the whole ISO is also uploaded there and linked from the release notes.
 
 ## Ideas not done yet
 
-- **Snapshots:** snapper with snap-pac, or limine-snapper-sync (btrfs-assistant
-  is already installed).
 - **More apps:** vesktop (Discord with working Wayland screen share) and
   podman-desktop.
