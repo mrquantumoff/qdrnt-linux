@@ -15,16 +15,16 @@
 #   QDRNT_S3_ACCESS_KEY  access key with write access to the bucket (required)
 #   QDRNT_S3_SECRET_KEY  its secret (required)
 #   QDRNT_S3_BUCKET      bucket name (default: qdrnt-repo)
-#   QDRNT_GPG_KEYID      fingerprint of the signing key (required)
-#   QDRNT_GPG_KEY        the armored private key, imported if set (CI);
-#                        otherwise the key must be in root's keyring.
-#                        Use a key without a passphrase.
+#   QDRNT_GPG_KEY        the armored private signing key (CI). It must hold
+#                        exactly one key, without a passphrase.
+#   QDRNT_GPG_KEYID      without QDRNT_GPG_KEY: fingerprint of a signing key
+#                        that is already in root's keyring
 set -euo pipefail
 
 src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo_name=qdrnt
 
-: "${QDRNT_S3_ENDPOINT:?}" "${QDRNT_S3_ACCESS_KEY:?}" "${QDRNT_S3_SECRET_KEY:?}" "${QDRNT_GPG_KEYID:?}"
+: "${QDRNT_S3_ENDPOINT:?}" "${QDRNT_S3_ACCESS_KEY:?}" "${QDRNT_S3_SECRET_KEY:?}"
 bucket="${QDRNT_S3_BUCKET:-qdrnt-repo}"
 
 # rclone remote "s3", configured from the environment (no config file).
@@ -37,8 +37,14 @@ export RCLONE_CONFIG_S3_TYPE=s3 \
 remote="s3:${bucket}/x86_64"
 
 if [[ -n "${QDRNT_GPG_KEY:-}" ]]; then
+    # Refuse a multi-key export (e.g. a whole keyring) rather than guess which one signs.
+    mapfile -t fprs < <(gpg --batch --with-colons --show-keys <<<"$QDRNT_GPG_KEY" \
+        | awk -F: '$1 == "sec" || $1 == "pub" { p = 1 } $1 == "fpr" && p { print $10; p = 0 }')
+    ((${#fprs[@]} == 1)) || { echo "QDRNT_GPG_KEY must hold exactly one key, found ${#fprs[@]}" >&2; exit 1; }
+    QDRNT_GPG_KEYID="${fprs[0]}"
     gpg --batch --import <<<"$QDRNT_GPG_KEY"
 fi
+: "${QDRNT_GPG_KEYID:?set QDRNT_GPG_KEY or QDRNT_GPG_KEYID}"
 gpg --list-secret-keys "$QDRNT_GPG_KEYID" >/dev/null
 
 # shellcheck source=scripts/lib-makepkg.sh
