@@ -42,7 +42,7 @@ update() {
         && git -C "$src" submodule --quiet update --init --force --depth 1 calamares || return 1
 
     # Build against current libraries.
-    pacman -Syu --noconfirm >/tmp/pacman.log 2>&1 || { tail -n 20 /tmp/pacman.log; return 1; }
+    timeout --kill-after=1m 30m pacman -Syu --noconfirm >/tmp/pacman.log 2>&1 || { tail -n 20 /tmp/pacman.log; return 1; }
 
     # A hung build must not stop updates for good.
     timeout --kill-after=1m "${QDRNT_TIMEOUT:-4h}" bash "$src/scripts/publish-repo.sh"
