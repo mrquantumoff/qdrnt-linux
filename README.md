@@ -1,7 +1,7 @@
 # qdrnt
 
 qdrnt is a CachyOS live ISO with a preconfigured installer. The system it
-installs is ordinary CachyOS: it uses the CachyOS repos (plus Cider's repo), CachyOS updates, and
+installs is ordinary CachyOS: it uses the CachyOS repos (plus Cider's repo and a small `[qdrnt]` repo), CachyOS updates, and
 CachyOS `os-release`/`lsb-release`. qdrnt changes only what is on the ISO and
 what the installer sets up on day one.
 
@@ -41,7 +41,7 @@ A new ISO is built automatically on the 1st of every month.
 | KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **qdrnt global theme:** Breeze Dark, Papirus-Dark icons, Fira fonts, a top bar with a centred clock and a floating dock, waywallen wallpaper, Better Blur DX and rounded corners (when their AUR builds succeed) |
 | Shell setup | powerlevel10k prompt | **oh-my-zsh + duellj** theme, zsh-autosuggestions, zsh-syntax-highlighting, and a new **"Zsh plugins" page** to pick oh-my-zsh plugins |
 | Browser | Firefox + language pack | **Zen**, set as the default browser |
-| Extra repos | – | **[cidercollective]** (Cider), with its signing key bundled |
+| Extra repos | – | **[cidercollective]** (Cider) and **[qdrnt]** (prebuilt AUR packages, rebuilt weekly), with their signing keys bundled |
 | Groups | No `docker` or `libvirt` setup | User is added to **`docker`**, **`libvirt`** and **`kvm`** |
 | Multilib | Enabled | Enabled, and **re-checked** after install |
 | Kernels | `linux-cachyos`, `linux-cachyos-lts` | Same, plus the CachyOS-signed **Easy Anti-Cheat kernel** (`linux-cachyos-eac`), the **default boot entry** (systemd-boot, Limine, rEFInd on UEFI) |
@@ -101,13 +101,13 @@ Post-install setup (`qdrnt-setup`):
 - **MangoHud:** installs the bundled `MangoHud.conf` (top-right Fira Sans HUD
   with GPU/CPU/RAM/FPS stats) to `~/.config/MangoHud/MangoHud.conf` and
   `/etc/skel/.config/MangoHud/MangoHud.conf`.
-- **AUR packages (`qdrnt-aur`):** clones and builds `audioclock`, `seuil-git`
+- **AUR packages (`qdrnt-aur`):** installs `audioclock`, `seuil-git`
   (its user service enabled for everyone), `zapfast-bin`, `parabolic`,
   `gearshift-git`, `spicetify-cli` (with Spicetify Marketplace plus the latest
   `beautiful-lyrics` and `spicy-lyrics` extensions configured and applied for
   the user's Flatpak Spotify) and
-  `waywallen-display` from the AUR during the install, so
-  they are always the current versions. The waywallen plugin matches the
+  `waywallen-display` from the `[qdrnt]` repo, so pacman keeps them updated;
+  if the repo is unavailable they are built from the AUR during the install. The waywallen plugin matches the
   desktop: `plasma-wallpaper-waywallen` on KDE,
   `gnome-shell-extension-waywallen` on GNOME, the layer-shell display on
   COSMIC. On KDE it also builds the `kwin-effects-better-blur-dx` and

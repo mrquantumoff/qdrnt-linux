@@ -4,7 +4,7 @@ qdrnt is a CachyOS live ISO plus a preconfigured installer. It is not a
 separate distro: the installed system is plain CachyOS (`os-release` and
 `lsb-release` stay CachyOS) with a set of apps and settings applied at install
 time. Changes here affect new installs only. Existing installs are never
-updated by qdrnt.
+updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 
 ## Layout
 
@@ -117,11 +117,12 @@ updated by qdrnt.
   - Installs the bundled `MangoHud.conf` to `~/.config/MangoHud/MangoHud.conf`
     and `/etc/skel/.config/MangoHud/MangoHud.conf` when `mangohud` is installed.
 - **AUR at install time:** `src/scripts/qdrnt-aur` (from
-  `shellprocess@qdrnt_setup`) builds `audioclock`, `seuil-git`, `zapfast-bin`,
+  `shellprocess@qdrnt_setup`) installs from `[qdrnt]`, or builds when the repo
+  can't provide them, `audioclock`, `seuil-git`, `zapfast-bin`,
   `parabolic`, `gearshift-git`, `spicetify-cli` (and installs Spicetify Marketplace plus the
   latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's
-  Flatpak Spotify), `waywallen-display` and, when `kwin` is
-  installed, `kwin-effects-better-blur-dx` and
+  Flatpak Spotify), `waywallen-display`. When `kwin` is
+  installed it always builds `kwin-effects-better-blur-dx` and
   `kwin-effect-rounded-corners-git` in the target as a temporary `qdrnt-aur` user. Make
   dependencies it installs are removed again. Split packages are picked by
   desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`,
@@ -144,9 +145,11 @@ updated by qdrnt.
   colour groups. `/etc/xdg/kwinrc` and `breezerc` carry the effect settings,
   borders and Meta-for-KRunner. Effect keys are only written for the effects
   that were built.
-- **Third-party repo:** `shellprocess@qdrnt_repos` (`src/scripts/qdrnt-repos`)
-  runs after chwd and before `packages@online`. It adds `[cidercollective]` to
-  the target `pacman.conf` and imports the bundled key
+- **Extra repos:** `shellprocess@qdrnt_repos` (`src/scripts/qdrnt-repos`)
+  runs after chwd and before `packages@online`. It adds `[qdrnt]`
+  (`src/scripts/qdrnt-repo.asc`, fingerprint
+  `D9F8B0DCFE15DE45850A12C7B800BF67068EFFD4`) and `[cidercollective]` to
+  the target `pacman.conf` and imports the bundled keys
   (`src/scripts/cider-repo.asc`, fingerprint
   `A0CD6B993438E22634450CDD2A236C3F42A61682`) so Cider can be installed.
 - **Easy Anti-Cheat:** on UEFI with systemd-boot, Limine or rEFInd, `pacstrap`
