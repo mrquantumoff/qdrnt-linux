@@ -33,13 +33,15 @@ repo_name=qdrnt
 bucket="${QDRNT_S3_BUCKET:-qdrnt-repo}"
 
 # rclone remote "s3", configured from the environment (no config file).
-# Uploads are split because Cloudflare rejects request bodies over 100 MB.
+# For an endpoint behind Cloudflare: it rewrites Accept-Encoding, which breaks a
+# signature that covers it, and rejects request bodies over 100 MB.
 export RCLONE_CONFIG_S3_TYPE=s3 \
     RCLONE_CONFIG_S3_PROVIDER=Other \
     RCLONE_CONFIG_S3_ENDPOINT="$QDRNT_S3_ENDPOINT" \
     RCLONE_CONFIG_S3_ACCESS_KEY_ID="$QDRNT_S3_ACCESS_KEY" \
     RCLONE_CONFIG_S3_SECRET_ACCESS_KEY="$QDRNT_S3_SECRET_KEY" \
     RCLONE_CONFIG_S3_FORCE_PATH_STYLE=true \
+    RCLONE_CONFIG_S3_SIGN_ACCEPT_ENCODING=false \
     RCLONE_CONFIG_S3_UPLOAD_CUTOFF=50M \
     RCLONE_CONFIG_S3_CHUNK_SIZE=50M
 remote="s3:${bucket}/x86_64"
