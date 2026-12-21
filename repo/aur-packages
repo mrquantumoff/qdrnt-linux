@@ -1,0 +1,13 @@
+# AUR packages prebuilt into the [qdrnt] repo by scripts/publish-repo.sh.
+# One pkgbase per line; split packages are all published.
+#
+# Not listed: kwin-effects-better-blur-dx and kwin-effect-rounded-corners-git.
+# They link against KWin's private API and break on every KWin update, so the
+# installer keeps building them against the KWin it installs.
+audioclock
+seuil-git
+zapfast-bin
+parabolic
+gearshift-git
+spicetify-cli
+waywallen-display

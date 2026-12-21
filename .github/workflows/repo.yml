@@ -1,0 +1,71 @@
+name: Publish [qdrnt] repo
+# Builds pkgbuilds/* and repo/aur-packages into the signed [qdrnt] pacman repo
+# and pushes it to the RustFS bucket (scripts/publish-repo.sh). Skipped with a
+# warning when the secrets are missing.
+#
+# Secrets: S3_ENDPOINT (S3 API URL), S3_ACCESS_KEY, S3_SECRET_KEY (write access
+# to the bucket), REPO_GPG_KEY (armored private signing key, no passphrase),
+# REPO_GPG_KEYID (its fingerprint). Variable (optional): S3_BUCKET.
+
+on:
+  schedule:
+    - cron: "0 1 1 * *" # 01:00 UTC on the 1st, before the monthly ISO
+  push:
+    branches: [main]
+    paths:
+      - pkgbuilds/**
+      - repo/aur-packages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qdrnt-repo
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [[ -n "$S3_ENDPOINT" && -n "$S3_ACCESS_KEY" && -n "$S3_SECRET_KEY" && -n "$REPO_GPG_KEY" && -n "$REPO_GPG_KEYID" ]]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::repo secrets missing: not publishing"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+          S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+          REPO_GPG_KEY: ${{ secrets.REPO_GPG_KEY }}
+          REPO_GPG_KEYID: ${{ secrets.REPO_GPG_KEYID }}
+
+      - uses: actions/checkout@v5
+        if: steps.check.outputs.ok == 'true'
+        with:
+          submodules: recursive
+
+      - name: Build and publish
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e QDRNT_S3_ENDPOINT -e QDRNT_S3_ACCESS_KEY -e QDRNT_S3_SECRET_KEY \
+            -e QDRNT_S3_BUCKET -e QDRNT_GPG_KEY -e QDRNT_GPG_KEYID \
+            cachyos/cachyos:latest bash -c '
+              set -euo pipefail
+              pacman-key --init
+              pacman-key --populate archlinux cachyos
+              pacman -Syu --noconfirm --needed base-devel git gnupg rclone
+              scripts/publish-repo.sh'
+        env:
+          QDRNT_S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          QDRNT_S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+          QDRNT_S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+          QDRNT_S3_BUCKET: ${{ vars.S3_BUCKET || 'qdrnt-repo' }}
+          QDRNT_GPG_KEY: ${{ secrets.REPO_GPG_KEY }}
+          QDRNT_GPG_KEYID: ${{ secrets.REPO_GPG_KEYID }}
