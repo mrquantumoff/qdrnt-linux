@@ -8,6 +8,11 @@
 # package versions are added (old ones dropped), then it is pushed back.
 # A package that fails to build keeps its previous version.
 #
+# Only packages whose inputs changed since their last build are built: the
+# bucket's qdrnt.built holds a fingerprint per package (packaging files, plus
+# the calamares submodule or the upstream commit of git sources). Set
+# QDRNT_REBUILD=1 to build everything. Never run two instances at once.
+#
 # Run as root on an Arch/CachyOS host with base-devel, git, gnupg and rclone.
 #
 # Environment:
@@ -28,6 +33,7 @@ repo_name=qdrnt
 bucket="${QDRNT_S3_BUCKET:-qdrnt-repo}"
 
 # rclone remote "s3", configured from the environment (no config file).
+# Uploads are split because Cloudflare rejects request bodies over 100 MB.
 export RCLONE_CONFIG_S3_TYPE=s3 \
     RCLONE_CONFIG_S3_PROVIDER=Other \
     RCLONE_CONFIG_S3_ENDPOINT="$QDRNT_S3_ENDPOINT" \
@@ -35,7 +41,7 @@ export RCLONE_CONFIG_S3_TYPE=s3 \
     RCLONE_CONFIG_S3_SECRET_ACCESS_KEY="$QDRNT_S3_SECRET_KEY" \
     RCLONE_CONFIG_S3_FORCE_PATH_STYLE=true \
     RCLONE_CONFIG_S3_UPLOAD_CUTOFF=50M \
-    RCLONE_CONFIG_S3_CHUNK_SIZE=50M # Cloudflare rejects request bodies over 100 MB
+    RCLONE_CONFIG_S3_CHUNK_SIZE=50M
 remote="s3:${bucket}/x86_64"
 
 if [[ -n "${QDRNT_GPG_KEY:-}" ]]; then
@@ -52,41 +58,107 @@ gpg --list-secret-keys "$QDRNT_GPG_KEYID" >/dev/null
 # shellcheck source=scripts/lib-makepkg.sh
 source "$src_dir/scripts/lib-makepkg.sh"
 build_setup
+# GCC LTO objects from C code bundled in Rust crates (e.g. aws-lc-sys in
+# audioclock) can't be linked by lld.
+echo "OPTIONS+=('!lto')" >> "$makepkg_conf"
 export QDRNT_CALAMARES_SRC="$src_dir/calamares"
 
 repo="$build_workdir/repo"
+state="${repo_name}.built"
 mkdir -p "$repo"
 
-echo "==> pulling $remote"
 # Listing fails if the bucket is missing or the credentials are wrong: stop
 # there, before an empty local repo could be pushed over the real one.
 listing="$(rclone lsf --files-only "$remote")"
-if [[ -n "$listing" ]]; then
-    rclone copy --checksum "$remote" "$repo"
+
+declare -A built=()
+if [[ -z "${QDRNT_REBUILD:-}" ]] && grep -qxF "$repo_name.db.tar.gz" <<<"$listing" \
+    && grep -qxF "$state" <<<"$listing"; then
+    state_text="$(rclone cat "$remote/$state")"
+    while read -r name hash; do [[ -n "$name" ]] && built[$name]="$hash"; done <<<"$state_text"
 fi
-# The bucket holds plain copies of the db/files symlinks; repo-add recreates them.
-rm -f "$repo/$repo_name".{db,files}{,.sig}
+
+hash_tree() { (cd "$1" && find . -name .git -prune -o -type f -print0 | sort -z | xargs -0 sha256sum); }
+
+# fingerprint <dir> <name>: hash of everything that decides what a build produces.
+# Fails if an upstream git repo can't be reached.
+fingerprint() {
+    local dir="$1" name="$2" inputs src url ref head
+    inputs="$(hash_tree "$dir")" || return 1
+    inputs+="${extra_deps[$name]:-}"
+    if [[ "$name" == qdrnt-calamares ]]; then
+        inputs+="$(hash_tree "$src_dir/calamares")" || return 1
+    fi
+    if [[ -f "$dir/.SRCINFO" ]]; then
+        while read -r src; do
+            url="${src%%[#?]*}" ref=HEAD
+            case "$src" in
+                *'#branch='*) ref="refs/heads/${src##*#branch=}"; ref="${ref%%\?*}" ;;
+                *'#commit='*|*'#tag='*) continue ;; # pinned in the PKGBUILD
+            esac
+            head="$(git ls-remote "$url" "$ref")" && [[ -n "$head" ]] || return 1
+            inputs+="$head"
+        done < <(sed -nE 's/^\s*source(_x86_64)? = (.*::)?git\+//p' "$dir/.SRCINFO")
+    fi
+    sha256sum <<<"$inputs" | cut -d' ' -f1
+}
 
 sources=()
+declare -A extra_deps=()
 for pkgdir in "$src_dir"/pkgbuilds/*/; do
     sources+=("$pkgdir")
 done
-while read -r base; do
+while read -r base extra; do
     [[ -z "$base" || "$base" == \#* ]] && continue
     dir="$build_workdir/aur-src/$base"
     if git clone --quiet --depth 1 "https://aur.archlinux.org/${base}.git" "$dir"; then
         sources+=("$dir")
+        extra_deps[$base]="$extra"
     else
         echo "::warning::cloning $base from the AUR failed, keeping the published version"
     fi
 done < "$src_dir/repo/aur-packages"
 
-added=()
+pending=()
 failed=()
+declare -A prints=()
 for dir in "${sources[@]}"; do
     name="$(basename "$dir")"
+    if ! prints[$name]="$(fingerprint "$dir" "$name")"; then
+        echo "::warning::checking the upstream of $name failed, keeping the published version"
+        failed+=("$name")
+    elif [[ "${prints[$name]}" == "${built[$name]:-}" ]]; then
+        echo "    $name is up to date"
+    else
+        pending+=("$dir")
+    fi
+done
+
+# Only pull the packages when there is something to add to them.
+if ((${#pending[@]})) && [[ -n "$listing" ]]; then
+    echo "==> pulling $remote"
+    rclone copy --checksum "$remote" "$repo"
+    # The bucket holds plain copies of the db/files symlinks; repo-add recreates them.
+    rm -f "$repo/$repo_name".{db,files}{,.sig}
+    # Drop packages the database doesn't list (left by an interrupted push), so
+    # they are not mistaken for published ones below.
+    listed=""
+    if [[ -f "$repo/$repo_name.db.tar.gz" ]]; then
+        listed="$(bsdtar -xOf "$repo/$repo_name.db.tar.gz" '*/desc' | awk '/^%FILENAME%$/ { getline; print }')"
+    fi
+    for f in "$repo"/*.pkg.tar.zst; do
+        [[ -e "$f" ]] || continue
+        grep -qxF "$(basename "$f")" <<<"$listed" || rm -f "$f" "$f.sig"
+    done
+fi
+
+added=()
+state_changed=0
+for dir in "${pending[@]}"; do
+    name="$(basename "$dir")"
     echo "==> building $name"
-    if ! out="$(build_pkg "$dir" "$name")"; then
+    read -ra extra <<<"${extra_deps[$name]:-}"
+    if ! out="$(build_pkg "$dir" "$name" "${extra[@]}")"; then
         echo "::warning::building $name failed, keeping the published version"
         failed+=("$name")
         continue
@@ -100,7 +172,13 @@ for dir in "${sources[@]}"; do
         added+=("$repo/$file")
         echo "    + $file"
     done
+    built[$name]="${prints[$name]}"
+    state_changed=1
 done
+
+if ((state_changed)); then
+    for name in "${!built[@]}"; do echo "$name ${built[$name]}"; done | sort > "$repo/$state"
+fi
 
 if ((${#added[@]})); then
     # -R deletes the replaced package files (and their signatures) from $repo.
@@ -109,13 +187,15 @@ if ((${#added[@]})); then
 
     echo "==> pushing to $remote"
     db_files="${repo_name}.{db,files}*"
-    # New packages first, then the database, then delete what the database no
-    # longer references: clients never see a db that points at missing files.
-    rclone copy --copy-links --checksum --exclude "$db_files" "$repo" "$remote"
+    # New packages first, then the database, then the build state and deletions:
+    # clients never see a db that points at missing files, and an interrupted
+    # push is redone on the next run.
+    rclone copy --copy-links --checksum --exclude "$db_files" --exclude "$state" "$repo" "$remote"
     rclone copy --copy-links --checksum --include "$db_files" "$repo" "$remote"
     rclone sync --copy-links --checksum "$repo" "$remote"
     echo "==> published ${#added[@]} package file(s)"
 else
+    ((state_changed)) && rclone copyto "$repo/$state" "$remote/$state"
     echo "==> nothing new to publish"
 fi
 

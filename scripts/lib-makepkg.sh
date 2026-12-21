@@ -32,17 +32,23 @@ EOF
     chmod 644 "$makepkg_conf"
 }
 
-# build_pkg <pkgbuild dir> <name>: builds into $build_workdir/<name>/out and
+# build_pkg <pkgbuild dir> <name> [extra build dependency...]: builds into $build_workdir/<name>/out and
 # prints that directory. Returns non-zero if dependencies or the build fail.
 build_pkg() {
     local src="$1" name="$2"
+    shift 2
     local build="$build_workdir/$name"
     rm -rf "$build"
     cp -r "$src" "$build"
     chown -R "$build_user": "$build"
 
-    # Sources outside the build dir (e.g. the calamares submodule) are passed in explicitly.
-    local env=(env QDRNT_CALAMARES_SRC="${QDRNT_CALAMARES_SRC:-}" PKGDEST="$build/out")
+    # Start from an empty environment: PKGBUILDs (some from the AUR) must never see
+    # the caller's S3 and signing secrets. Sources outside the build dir (e.g. the
+    # calamares submodule) are passed in explicitly.
+    local env=(env -i
+        PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl
+        HOME="$(getent passwd "$build_user" | cut -d: -f6)" USER="$build_user" LANG=C.UTF-8
+        QDRNT_CALAMARES_SRC="${QDRNT_CALAMARES_SRC:-}" PKGDEST="$build/out")
 
     # Build-time dependencies come from the pkgbase section of .SRCINFO
     # (before the first `pkgname =`); `pacman -T` lists the ones not installed.
@@ -51,8 +57,8 @@ build_pkg() {
         runuser -u "$build_user" -- "${env[@]}" bash -c "cd '$build' && makepkg --printsrcinfo" \
             | sed -n '/^pkgname = /q; s/^\s*\(make\|check\)\?depends = //p' | sort -u | xargs -r pacman -T
     )
-    if ((${#missing[@]})); then
-        pacman -S --noconfirm --needed --asdeps "${missing[@]}" >&2 || return 1
+    if ((${#missing[@]} + $#)); then
+        pacman -S --noconfirm --needed --asdeps "${missing[@]}" "$@" >&2 || return 1
     fi
 
     runuser -u "$build_user" -- "${env[@]}" \

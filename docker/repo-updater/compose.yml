@@ -1,0 +1,37 @@
+# Setup, in this directory:
+#   cp .env.example .env    and fill in the S3 keys
+#   gpg --armor --export-secret-keys <fingerprint> > signing-key.asc
+#   chmod 600 .env signing-key.asc
+#   docker compose up -d --build
+# Update right now:  docker compose exec repo-updater update-loop --once
+services:
+  repo-updater:
+    build: .
+    image: qdrnt-repo-updater
+    init: true
+    # Builds must not starve the other services on the host.
+    mem_limit: 3g
+    memswap_limit: 5g
+    cpuset: ${QDRNT_CPUS:-0-3}
+    cpu_shares: 256
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      QDRNT_GPG_KEY_FILE: /run/secrets/signing-key
+    secrets:
+      - signing-key
+    volumes:
+      - state:/var/lib/qdrnt-repo
+    logging:
+      options:
+        max-size: 10m
+        max-file: "5"
+
+secrets:
+  signing-key:
+    file: ./signing-key.asc
+
+volumes:
+  state:

@@ -14,7 +14,8 @@ updated by qdrnt.
 | `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (tracks CachyOS `cachyos`) |
 | `pkgbuilds/qdrnt-calamares/` | Builds the installer package from the submodule's working tree |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
-| `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*` and the listed AUR packages into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); run by `.github/workflows/repo.yml` |
+| `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*` and the listed AUR packages into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages whose inputs changed are rebuilt |
+| `docker/repo-updater/` | Container that runs `publish-repo.sh` from the latest `main` every week (`.github/workflows/repo.yml` is a manual fallback) |
 | `scripts/lib-makepkg.sh` | Build user, portable makepkg flags and dependency install shared by both build scripts |
 | `scripts/wsl-build.sh`, `scripts/wsl-build.ps1` | Builds the ISO in the `cachyos` WSL distro |
 
