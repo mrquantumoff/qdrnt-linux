@@ -103,7 +103,7 @@ Post-install setup (`qdrnt-setup`):
   `/etc/skel/.config/MangoHud/MangoHud.conf`.
 - **AUR packages (`qdrnt-aur`):** clones and builds `audioclock`, `seuil-git`
   (its user service enabled for everyone), `zapfast-bin`, `parabolic`,
-  `spicetify-cli` (with Spicetify Marketplace plus the latest
+  `gearshift-git`, `spicetify-cli` (with Spicetify Marketplace plus the latest
   `beautiful-lyrics` and `spicy-lyrics` extensions configured and applied for
   the user's Flatpak Spotify) and
   `waywallen-display` from the AUR during the install, so

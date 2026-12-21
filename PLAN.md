@@ -115,7 +115,7 @@ updated by qdrnt.
     and `/etc/skel/.config/MangoHud/MangoHud.conf` when `mangohud` is installed.
 - **AUR at install time:** `src/scripts/qdrnt-aur` (from
   `shellprocess@qdrnt_setup`) builds `audioclock`, `seuil-git`, `zapfast-bin`,
-  `parabolic`, `spicetify-cli` (and installs Spicetify Marketplace plus the
+  `parabolic`, `gearshift-git`, `spicetify-cli` (and installs Spicetify Marketplace plus the
   latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's
   Flatpak Spotify), `waywallen-display` and, when `kwin` is
   installed, `kwin-effects-better-blur-dx` and
