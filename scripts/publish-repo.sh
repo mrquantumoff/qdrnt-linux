@@ -64,6 +64,7 @@ build_setup
 # audioclock) can't be linked by lld.
 echo "OPTIONS+=('!lto')" >> "$makepkg_conf"
 export QDRNT_CALAMARES_SRC="$src_dir/calamares"
+export QDRNT_PLASMA_SRC="$src_dir/qdrnt-plasma"
 
 repo="$build_workdir/repo"
 state="${repo_name}.built"
@@ -88,9 +89,10 @@ fingerprint() {
     local dir="$1" name="$2" inputs src url ref head
     inputs="$(hash_tree "$dir")" || return 1
     inputs+="${extra_deps[$name]:-}"
-    if [[ "$name" == qdrnt-calamares ]]; then
-        inputs+="$(hash_tree "$src_dir/calamares")" || return 1
-    fi
+    case "$name" in # built from a submodule
+        qdrnt-calamares) inputs+="$(hash_tree "$src_dir/calamares")" || return 1 ;;
+        qdrnt-plasma) inputs+="$(hash_tree "$src_dir/qdrnt-plasma")" || return 1 ;;
+    esac
     if [[ -f "$dir/.SRCINFO" ]]; then
         while read -r src; do
             url="${src%%[#?]*}" ref=HEAD

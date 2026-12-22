@@ -27,7 +27,7 @@ fi
 
 git_src() { git -c safe.directory='*' -C "$src" "$@"; }
 
-[[ -f "$src/calamares/CMakeLists.txt" ]] || git_src submodule update --init
+[[ -f "$src/calamares/CMakeLists.txt" && -f "$src/qdrnt-plasma/CMakeLists.txt" ]] || git_src submodule update --init
 
 echo "==> copying $src -> $dest"
 mkdir -p "$dest"
@@ -51,6 +51,7 @@ restore_from_index() {
 }
 restore_from_index "$src" ""
 restore_from_index "$src/calamares" "calamares/"
+restore_from_index "$src/qdrnt-plasma" "qdrnt-plasma/"
 
 cd "$dest"
 if [[ "${QDRNT_DOCKER:-0}" == 1 ]]; then

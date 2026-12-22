@@ -13,6 +13,7 @@ localrepo="${src_dir}/localrepo"
 source "$src_dir/scripts/lib-makepkg.sh"
 build_setup
 export QDRNT_CALAMARES_SRC="$src_dir/calamares"
+export QDRNT_PLASMA_SRC="$src_dir/qdrnt-plasma"
 
 mkdir -p "$localrepo"
 rm -f "$localrepo"/*.pkg.tar.zst "$localrepo"/qdrnt-local.*

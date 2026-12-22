@@ -38,7 +38,7 @@ A new ISO is built automatically on the 1st of every month.
 | User shell | fish | **zsh** (also the default for users added later) |
 | sudo | `sudo` | **`sudo-rs`** (the Rust rewrite, same sudoers files) |
 | AppArmor | Not installed | **`apparmor` + `apparmor.d`** installed and enabled on the regular boot entries (`lsm=` includes `apparmor`). The EAC entry keeps CachyOS's own `lsm=` without it |
-| KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **qdrnt global theme:** Breeze Dark, Papirus-Dark icons, Fira fonts, a top bar with a centred clock and a floating dock, waywallen wallpaper, Better Blur DX and rounded corners (when their AUR builds succeed) |
+| KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)** (carried on the ISO): colours that follow the wallpaper, frosted windows, Papirus icons, plus Fira fonts, a top bar with a centred clock and a floating dock, waywallen wallpaper and Better Blur DX (when its AUR build succeeds) |
 | Shell setup | powerlevel10k prompt | **oh-my-zsh + duellj** theme, zsh-autosuggestions, zsh-syntax-highlighting, and a new **"Zsh plugins" page** to pick oh-my-zsh plugins |
 | Browser | Firefox + language pack | **Zen**, set as the default browser |
 | Extra repos | – | **[cidercollective]** (Cider) and **[qdrnt]** (prebuilt AUR packages, rebuilt weekly), with their signing keys bundled |
@@ -110,8 +110,8 @@ Post-install setup (`qdrnt-setup`):
   if the repo is unavailable they are built from the AUR during the install. The waywallen plugin matches the
   desktop: `plasma-wallpaper-waywallen` on KDE,
   `gnome-shell-extension-waywallen` on GNOME, the layer-shell display on
-  COSMIC. On KDE it also builds the `kwin-effects-better-blur-dx` and
-  `kwin-effect-rounded-corners-git` KWin effects. The waywallen daemon comes
+  COSMIC. On KDE it also installs the `qdrnt-plasma` theme and
+  builds the `kwin-effects-better-blur-dx` KWin effect. The waywallen daemon comes
   from Flathub. A failed build is skipped.
 - **KDE Plasma defaults (`qdrnt-kde`):** installs the `org.qdrnt.desktop`
   global theme to `/usr/local/share/plasma/look-and-feel/` and writes

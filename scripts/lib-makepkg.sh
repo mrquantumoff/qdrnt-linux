@@ -44,11 +44,12 @@ build_pkg() {
 
     # Start from an empty environment: PKGBUILDs (some from the AUR) must never see
     # the caller's S3 and signing secrets. Sources outside the build dir (e.g. the
-    # calamares submodule) are passed in explicitly.
+    # submodules) are passed in explicitly.
     local env=(env -i
         PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl
         HOME="$(getent passwd "$build_user" | cut -d: -f6)" USER="$build_user" LANG=C.UTF-8
-        QDRNT_CALAMARES_SRC="${QDRNT_CALAMARES_SRC:-}" PKGDEST="$build/out")
+        QDRNT_CALAMARES_SRC="${QDRNT_CALAMARES_SRC:-}"
+        QDRNT_PLASMA_SRC="${QDRNT_PLASMA_SRC:-}" PKGDEST="$build/out")
 
     # Build-time dependencies come from the pkgbase section of .SRCINFO
     # (before the first `pkgname =`); `pacman -T` lists the ones not installed.

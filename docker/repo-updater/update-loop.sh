@@ -39,7 +39,7 @@ update() {
     git -C "$src" fetch --quiet --depth 1 origin "$branch" \
         && git -C "$src" reset --quiet --hard FETCH_HEAD \
         && git -C "$src" submodule --quiet sync \
-        && git -C "$src" submodule --quiet update --init --force --depth 1 calamares || return 1
+        && git -C "$src" submodule --quiet update --init --force --depth 1 || return 1
 
     # Build against current libraries.
     timeout --kill-after=1m 30m pacman -Syu --noconfirm >/tmp/pacman.log 2>&1 || { tail -n 20 /tmp/pacman.log; return 1; }

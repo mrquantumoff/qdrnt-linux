@@ -5,7 +5,9 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-[[ -f calamares/CMakeLists.txt ]] || { echo "calamares submodule missing" >&2; exit 1; }
+for sub in calamares qdrnt-plasma; do
+    [[ -f "$sub/CMakeLists.txt" ]] || { echo "$sub submodule missing" >&2; exit 1; }
+done
 
 pacman-key --init
 pacman-key --populate archlinux cachyos

@@ -12,7 +12,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 |---|---|
 | `archiso/` | Live ISO profile, a fork of [CachyOS-Live-ISO](https://github.com/CachyOS/CachyOS-Live-ISO) (remote `upstream`) |
 | `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (tracks CachyOS `cachyos`) |
-| `qdrnt-plasma/` | Submodule: [mrquantumoff/qdrnt-plasma](https://github.com/mrquantumoff/qdrnt-plasma), branch `main`, the qdrnt Plasma theme. Not built into the ISO or `[qdrnt]` yet |
+| `qdrnt-plasma/` | Submodule: [mrquantumoff/qdrnt-plasma](https://github.com/mrquantumoff/qdrnt-plasma), branch `main`, the qdrnt Glass Plasma theme, the default look of KDE installs. Packaged by `pkgbuilds/qdrnt-plasma/` for `[qdrnt]` and carried on the ISO as a package file |
 | `pkgbuilds/qdrnt-calamares/` | Builds the installer package from the submodule's working tree |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
 | `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*` and the listed AUR packages into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages whose inputs changed are rebuilt |
@@ -123,17 +123,18 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   `parabolic`, `gearshift-git`, `spicetify-cli` (and installs Spicetify Marketplace plus the
   latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's
   Flatpak Spotify), `waywallen-display`. When `kwin` is
-  installed it always builds `kwin-effects-better-blur-dx` and
+  installed it installs `qdrnt-plasma` from `[qdrnt]`, or else the copy on the ISO, and always
+  builds `kwin-effects-better-blur-dx`. Only without the theme it also builds
   `kwin-effect-rounded-corners-git` in the target as a temporary `qdrnt-aur` user. Make
   dependencies it installs are removed again. Split packages are picked by
   desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`,
   `gnome-shell-extension-waywallen` with `gnome-shell`. It also installs
-  `org.waywallen.waywallen` from Flathub. Nothing is prebuilt into the ISO.
+  `org.waywallen.waywallen` from Flathub. Only the theme is carried on the ISO.
 - **KDE defaults:** `src/scripts/qdrnt-kde` runs after `qdrnt-aur` when
   `plasma-workspace` is installed. It writes the `org.qdrnt.desktop`
   look-and-feel package to `/usr/local/share/plasma/look-and-feel/` and sets it
   as `LookAndFeelPackage` in `/etc/xdg/kdeglobals`. Its `contents/defaults`
-  (Breeze Dark, Papirus-Dark, Breeze cursors) is copied to
+  (those of qdrnt Glass; Breeze Dark and Papirus-Dark if `qdrnt-plasma` is missing) is copied to
   `~/.config/kdedefaults` at login, which comes before `/etc/xdg` in
   `XDG_CONFIG_DIRS`. Its layout script builds the top bar and dock for users
   without a panel layout, and switches the wallpaper to `org.waywallen.kde`

@@ -22,7 +22,9 @@ jobs:
         run: |
           set -euo pipefail
           test -f calamares/CMakeLists.txt
+          test -f qdrnt-plasma/CMakeLists.txt
           bash -n pkgbuilds/qdrnt-calamares/PKGBUILD
+          bash -n pkgbuilds/qdrnt-plasma/PKGBUILD
 
       - name: ShellCheck scripts
         run: |

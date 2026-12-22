@@ -1,0 +1,5 @@
+# The qdrnt Glass Plasma theme, built from the ../../qdrnt-plasma submodule with
+# its own PKGBUILD. Versions, dependencies and build steps are changed there.
+: "${QDRNT_PLASMA_SRC:=$startdir/../../qdrnt-plasma}"
+source "$QDRNT_PLASMA_SRC/packaging/arch/PKGBUILD"
+_src() { echo "$QDRNT_PLASMA_SRC"; }
