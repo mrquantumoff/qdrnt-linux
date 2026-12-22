@@ -12,7 +12,10 @@
 # Only packages whose inputs changed since their last build are built: the
 # bucket's qdrnt.built holds a fingerprint per package (packaging files, plus
 # the calamares submodule or the upstream commit of git sources). Set
-# QDRNT_REBUILD=1 to build everything. Never run two instances at once.
+# QDRNT_REBUILD=1 to build everything. A run waits for one that is already
+# publishing, on this machine or another (qdrnt.lock in the bucket).
+#
+# quadrant-preview-bin follows the newest preview on Quadrant's GitHub releases.
 #
 # Run as root on an Arch/CachyOS host with base-devel, git, gnupg and rclone.
 #
@@ -25,6 +28,7 @@
 #                        exactly one key, without a passphrase.
 #   QDRNT_GPG_KEYID      without QDRNT_GPG_KEY: fingerprint of a signing key
 #                        that is already in root's keyring
+#   GITHUB_TOKEN         optional, for GitHub's API rate limit
 set -euo pipefail
 
 src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -70,6 +74,32 @@ export QDRNT_PLASMA_SRC="$src_dir/qdrnt-plasma"
 repo="$build_workdir/repo"
 state="${repo_name}.built"
 mkdir -p "$repo"
+
+# S3 has no locks, so write one, then see whether another run overwrote it. One
+# older than any run may take was left by a run that got killed.
+lock="s3:${bucket}/${repo_name}.lock"
+lock_id="$(uname -n)-$$-$RANDOM"
+lock_owner() {
+    local files owner since
+    files="$(rclone lsf --files-only "s3:${bucket}")" || return 1
+    grep -qxF "${repo_name}.lock" <<<"$files" || return 0
+    read -r owner since <<<"$(rclone cat "$lock")"
+    (($(date +%s) - ${since:-0} > 5 * 3600)) || echo "$owner"
+}
+for ((minute = 0; ; minute++)); do
+    owner="$(lock_owner)"
+    if [[ -z "$owner" ]]; then
+        echo "$lock_id $(date +%s)" | rclone rcat "$lock"
+        sleep 5
+        owner="$(lock_owner)"
+        [[ "$owner" != "$lock_id" ]] || break
+    fi
+    ((minute < 120)) || { echo "another run is still publishing" >&2; exit 1; }
+    echo "    waiting for another run"
+    sleep 60
+done
+# shellcheck disable=SC2064
+trap "rm -rf '$build_workdir'; rclone deletefile '$lock'" EXIT
 
 # Listing fails if the bucket is missing or the credentials are wrong: stop
 # there, before an empty local repo could be pushed over the real one.
@@ -126,8 +156,34 @@ while read -r base extra; do
     fi
 done < "$src_dir/repo/aur-packages"
 
-pending=()
+# render_quadrant_preview <dir>: writes quadrant-preview-bin's PKGBUILD for the
+# newest preview that has its rpm.
+render_quadrant_preview() {
+    local tag sha auth=()
+    command -v jq >/dev/null || pacman -S --noconfirm --needed jq >&2 || return 1
+    [[ -z "${GITHUB_TOKEN:-}" ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+    read -r tag sha < <(curl --fail --silent --show-error --retry 3 "${auth[@]}" \
+        "https://api.github.com/repos/QuadrantMC/quadrant/releases?per_page=50" | jq -r '
+            first(.[] | select(.draft | not) | .tag_name as $tag
+                | select($tag | test("^v[0-9.]+-preview[.][0-9]+$"))
+                | .assets[] | select(.name == "Quadrant-\($tag[1:])-1.x86_64.rpm")
+                | "\($tag) \(.digest | ltrimstr("sha256:"))")') || return 1
+    [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || return 1
+    mkdir -p "$1"
+    # 27.1.0-preview.8 -> 27.1.0preview.8, which pacman sorts before 27.1.0
+    sed -e "s|@TAG@|$tag|" -e "s|@PKGVER@|$(tr -d - <<<"${tag#v}")|" -e "s|@SHA256@|$sha|" \
+        "$src_dir/repo/quadrant-preview-bin/PKGBUILD.in" > "$1/PKGBUILD"
+}
 failed=()
+wanted[quadrant-preview-bin]=1
+if render_quadrant_preview "$build_workdir/release-src/quadrant-preview-bin"; then
+    sources+=("$build_workdir/release-src/quadrant-preview-bin")
+else
+    echo "::warning::finding Quadrant's newest preview failed, keeping the published version"
+    failed+=(quadrant-preview-bin)
+fi
+
+pending=()
 declare -A prints=()
 for dir in "${sources[@]}"; do
     name="$(basename "$dir")"

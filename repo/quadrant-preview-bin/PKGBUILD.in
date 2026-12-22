@@ -1,0 +1,37 @@
+# Quadrant's latest preview, from the rpm on its GitHub release.
+# scripts/publish-repo.sh fills in the @...@ values. The stable release is
+# quadrant-bin, from the AUR.
+pkgname=quadrant-preview-bin
+_tag=@TAG@
+pkgver=@PKGVER@
+pkgrel=1
+pkgdesc="An easy way to manage your Minecraft mods and modpacks. (Prebuilt preview version)"
+arch=('x86_64')
+url="https://usequadrant.dev/"
+license=('MPL-2.0')
+# quadrant-bin provides quadrant. Both use the same files and data folder.
+conflicts=('quadrant')
+depends=(
+    'gcc-libs'
+    'glibc'
+    'libxcb'
+    'libxkbcommon'
+    'libxkbcommon-x11'
+    'vulkan-icd-loader'
+    'wayland'
+    'xdg-utils'
+)
+optdepends=('org.freedesktop.secrets: stay signed in to Quadrant ID')
+options=('!strip' '!debug')
+source=("https://github.com/QuadrantMC/quadrant/releases/download/${_tag}/Quadrant-${_tag#v}-1.x86_64.rpm")
+sha256sums=('@SHA256@')
+
+package() {
+    install -Dm755 usr/bin/quadrant_next "${pkgdir}/usr/bin/quadrant"
+    install -Dm755 usr/bin/quadrantmc -t "${pkgdir}/usr/bin"
+    # --noupdater: pacman updates the app.
+    install -Dm644 usr/share/applications/quadrant_next.desktop -t "${pkgdir}/usr/share/applications"
+    sed -i -e 's|^Exec=quadrant_next|Exec=quadrant --noupdater|' -e 's|^Name=.*|Name=Quadrant (Preview)|' \
+        "${pkgdir}/usr/share/applications/quadrant_next.desktop"
+    cp -r --no-preserve=ownership usr/share/icons "${pkgdir}/usr/share"
+}

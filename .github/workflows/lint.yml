@@ -25,6 +25,7 @@ jobs:
           test -f qdrnt-plasma/CMakeLists.txt
           bash -n pkgbuilds/qdrnt-calamares/PKGBUILD
           bash -n pkgbuilds/qdrnt-plasma/PKGBUILD
+          bash -n repo/quadrant-preview-bin/PKGBUILD.in
 
       - name: ShellCheck scripts
         run: |
