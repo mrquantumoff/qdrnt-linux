@@ -2,3 +2,7 @@
 	path = calamares
 	url = https://github.com/mrquantumoff/cachyos-calamares.git
 	branch = qdrnt
+[submodule "qdrnt-plasma"]
+	path = qdrnt-plasma
+	url = https://github.com/mrquantumoff/qdrnt-plasma.git
+	branch = main

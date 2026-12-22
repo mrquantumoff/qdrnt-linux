@@ -12,6 +12,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 |---|---|
 | `archiso/` | Live ISO profile, a fork of [CachyOS-Live-ISO](https://github.com/CachyOS/CachyOS-Live-ISO) (remote `upstream`) |
 | `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (tracks CachyOS `cachyos`) |
+| `qdrnt-plasma/` | Submodule: [mrquantumoff/qdrnt-plasma](https://github.com/mrquantumoff/qdrnt-plasma), branch `main`, the qdrnt Plasma theme. Not built into the ISO or `[qdrnt]` yet |
 | `pkgbuilds/qdrnt-calamares/` | Builds the installer package from the submodule's working tree |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
 | `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*` and the listed AUR packages into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages whose inputs changed are rebuilt |
