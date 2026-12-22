@@ -6,7 +6,8 @@
 #
 # The bucket is the source of truth: the current repo is pulled first, new
 # package versions are added (old ones dropped), then it is pushed back.
-# A package that fails to build keeps its previous version.
+# A package that fails to build keeps its previous version. One that is no longer
+# in pkgbuilds/ or repo/aur-packages is dropped from the repo.
 #
 # Only packages whose inputs changed since their last build are built: the
 # bucket's qdrnt.built holds a fingerprint per package (packaging files, plus
@@ -108,12 +109,14 @@ fingerprint() {
 }
 
 sources=()
-declare -A extra_deps=()
+declare -A extra_deps=() wanted=()
 for pkgdir in "$src_dir"/pkgbuilds/*/; do
     sources+=("$pkgdir")
+    wanted[$(basename "$pkgdir")]=1
 done
 while read -r base extra; do
     [[ -z "$base" || "$base" == \#* ]] && continue
+    wanted[$base]=1
     dir="$build_workdir/aur-src/$base"
     if git clone --quiet --depth 1 "https://aur.archlinux.org/${base}.git" "$dir"; then
         sources+=("$dir")
@@ -138,8 +141,13 @@ for dir in "${sources[@]}"; do
     fi
 done
 
-# Only pull the packages when there is something to add to them.
-if ((${#pending[@]})) && [[ -n "$listing" ]]; then
+retired=()
+for name in "${!built[@]}"; do
+    [[ -n "${wanted[$name]:-}" ]] || retired+=("$name")
+done
+
+# Only pull the packages when there is something to change.
+if ((${#pending[@]} + ${#retired[@]})) && [[ -n "$listing" ]]; then
     echo "==> pulling $remote"
     rclone copy --checksum "$remote" "$repo"
     # The bucket holds plain copies of the db/files symlinks; repo-add recreates them.
@@ -157,7 +165,23 @@ if ((${#pending[@]})) && [[ -n "$listing" ]]; then
 fi
 
 added=()
+removed=()
 state_changed=0
+if ((${#retired[@]})); then
+    # A split package's names all carry the same %BASE%.
+    while read -r file name base; do
+        [[ -n "${wanted[$base]:-}" ]] && continue
+        echo "    - $name"
+        removed+=("$name")
+        rm -f "$repo/$file" "$repo/$file.sig"
+    done < <(bsdtar -xOf "$repo/$repo_name.db.tar.gz" '*/desc' | awk '
+        /^%FILENAME%$/ { getline file } /^%NAME%$/ { getline name } /^%BASE%$/ { getline base; print file, name, base }')
+    if ((${#removed[@]})); then
+        repo-remove --sign --key "$QDRNT_GPG_KEYID" "$repo/$repo_name.db.tar.gz" "${removed[@]}"
+    fi
+    for name in "${retired[@]}"; do unset "built[$name]"; done
+    state_changed=1
+fi
 for dir in "${pending[@]}"; do
     name="$(basename "$dir")"
     echo "==> building $name"
@@ -184,9 +208,11 @@ if ((state_changed)); then
     for name in "${!built[@]}"; do echo "$name ${built[$name]}"; done | sort > "$repo/$state"
 fi
 
-if ((${#added[@]})); then
-    # -R deletes the replaced package files (and their signatures) from $repo.
-    repo-add --sign --key "$QDRNT_GPG_KEYID" --remove "$repo/$repo_name.db.tar.gz" "${added[@]}"
+if ((${#added[@]} + ${#removed[@]})); then
+    if ((${#added[@]})); then
+        # -R deletes the replaced package files (and their signatures) from $repo.
+        repo-add --sign --key "$QDRNT_GPG_KEYID" --remove "$repo/$repo_name.db.tar.gz" "${added[@]}"
+    fi
     rm -f "$repo"/*.old "$repo"/*.old.sig   # repo-add's backups of the previous db
 
     echo "==> pushing to $remote"
@@ -197,7 +223,7 @@ if ((${#added[@]})); then
     rclone copy --copy-links --checksum --exclude "$db_files" --exclude "$state" "$repo" "$remote"
     rclone copy --copy-links --checksum --include "$db_files" "$repo" "$remote"
     rclone sync --copy-links --checksum "$repo" "$remote"
-    echo "==> published ${#added[@]} package file(s)"
+    echo "==> published ${#added[@]} package file(s), dropped ${#removed[@]}"
 else
     ((state_changed)) && rclone copyto "$repo/$state" "$remote/$state"
     echo "==> nothing new to publish"

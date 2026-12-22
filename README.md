@@ -102,7 +102,7 @@ Post-install setup (`qdrnt-setup`):
   with GPU/CPU/RAM/FPS stats) to `~/.config/MangoHud/MangoHud.conf` and
   `/etc/skel/.config/MangoHud/MangoHud.conf`.
 - **AUR packages (`qdrnt-aur`):** installs `audioclock`, `seuil-git`
-  (its user service enabled for everyone), `zapfast-bin`, `parabolic`,
+  (its user service enabled for everyone), `zapfast-bin`,
   `gearshift-git`, `spicetify-cli` (with Spicetify Marketplace plus the latest
   `beautiful-lyrics` and `spicy-lyrics` extensions configured and applied for
   the user's Flatpak Spotify) and

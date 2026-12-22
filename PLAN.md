@@ -120,7 +120,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 - **AUR at install time:** `src/scripts/qdrnt-aur` (from
   `shellprocess@qdrnt_setup`) installs from `[qdrnt]`, or builds when the repo
   can't provide them, `audioclock`, `seuil-git`, `zapfast-bin`,
-  `parabolic`, `gearshift-git`, `spicetify-cli` (and installs Spicetify Marketplace plus the
+  `gearshift-git`, `spicetify-cli` (and installs Spicetify Marketplace plus the
   latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's
   Flatpak Spotify), `waywallen-display`. When `kwin` is
   installed it installs `qdrnt-plasma` from `[qdrnt]`, or else the copy on the ISO, and always
