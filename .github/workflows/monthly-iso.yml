@@ -1,15 +1,27 @@
 name: Monthly ISO
-# Builds the qdrnt ISO and publishes it two ways: a GitHub release with the ISO
-# in <2 GiB parts (GitHub's asset limit), the checksum and the package list,
-# and a single-file upload to SourceForge (skipped without its secrets).
+# Builds the qdrnt ISO, installs it in a VM (tests/iso), signs it and publishes it
+# two ways: a GitHub release with the ISO in <2 GiB parts (GitHub's asset limit),
+# the checksum, the signature and the package list, and a single-file upload to
+# SourceForge (skipped without its secrets). An ISO that fails the test or can't
+# be signed is not published.
 #
-# Secrets: SF_SSH_KEY (private key), SF_USER, SF_PROJECT, optional SF_API_KEY
+# Secrets: ISO_GPG_KEY (armored private key for keys/qdrnt-iso.asc, no
+# passphrase), SF_SSH_KEY (private key), SF_USER, SF_PROJECT, optional SF_API_KEY
 # (Releases API key: makes the new ISO the project's default download).
 
 on:
   schedule:
     - cron: "0 4 1 * *" # 04:00 UTC on the 1st of every month
   workflow_dispatch:
+    inputs:
+      skip_test:
+        description: Publish without the install test
+        type: boolean
+        default: false
+      dry_run:
+        description: Build, test and sign, but publish nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,7 +36,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     steps:
       - name: Free disk space
         run: |
@@ -41,6 +53,41 @@ jobs:
           docker run --rm --privileged -v "$PWD:/src" -w /src cachyos/cachyos:latest \
             bash scripts/ci-build.sh
           sudo chown -R "$(id -u):$(id -g)" out
+          sudo rm -rf build localrepo
+
+      - name: Set up the install test
+        if: ${{ !inputs.skip_test }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-yaml
+          sudo chmod 666 /dev/kvm
+          df -h .
+
+      # One after the other: the runner has room for one installed system.
+      - name: Install and boot KDE Plasma
+        if: ${{ !inputs.skip_test }}
+        timeout-minutes: 100
+        run: /usr/bin/python3 tests/iso/test-iso.py out/desktop/qdrnt-*.iso --desktop KDE-Desktop --out iso-test/kde
+
+      - name: Install and boot COSMIC
+        if: ${{ !inputs.skip_test }}
+        timeout-minutes: 100
+        run: /usr/bin/python3 tests/iso/test-iso.py out/desktop/qdrnt-*.iso --desktop Cosmic --out iso-test/cosmic
+
+      - name: Keep the test's screenshots and logs
+        if: ${{ !cancelled() && !inputs.skip_test }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: iso-test
+          path: |
+            iso-test/*/*.png
+            iso-test/*/*.log
+            iso-test/*/*.zst
+
+      - name: Sign the ISO
+        run: scripts/sign-iso.sh out/desktop/qdrnt-*.iso
+        env:
+          ISO_GPG_KEY: ${{ secrets.ISO_GPG_KEY }}
 
       # Step outputs that contain a secret value are dropped by GitHub, and the
       # ISO name may contain the project name, so later steps re-derive it.
@@ -52,7 +99,7 @@ jobs:
           name="$(basename "$iso")"
           mkdir -p release
           (cd out/desktop && sha256sum "$name") > "release/${name}.sha256"
-          cp out/desktop/*.pkgs.txt release/
+          cp out/desktop/*.pkgs.txt "$iso.sig" release/
 
           # GitHub release assets are capped at 2 GiB.
           split --bytes=1900M --numeric-suffixes=1 --suffix-length=2 "$iso" "release/${name}.part"
@@ -77,7 +124,7 @@ jobs:
           SF_PROJECT: ${{ secrets.SF_PROJECT }}
 
       - name: Upload to SourceForge
-        if: steps.assets.outputs.sourceforge == 'true'
+        if: ${{ steps.assets.outputs.sourceforge == 'true' && !inputs.dry_run }}
         run: |
           set -euo pipefail
           install -d -m 700 ~/.ssh
@@ -101,7 +148,7 @@ jobs:
           name="$(basename "$iso")"
           dest="/home/frs/project/${SF_PROJECT}/${TAG}/"
           for attempt in 1 2 3; do
-            if rsync -av --progress -e "$ssh_cmd" "$iso" "release/${name}.sha256" \
+            if rsync -av --progress -e "$ssh_cmd" "$iso" "release/${name}.sha256" "release/${name}.sig" \
                 "${SF_USER}@${SF_HOST}:${dest}"; then
               break
             fi
@@ -127,9 +174,11 @@ jobs:
           SF_API_KEY: ${{ secrets.SF_API_KEY }}
 
       - name: Publish release
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           name="$(basename "$(ls out/desktop/qdrnt-*.iso)")"
+          fingerprint="$(gpg --with-colons --show-keys keys/qdrnt-iso.asc | awk -F: '$1 == "fpr" { print $10; exit }')"
           {
             echo "Monthly qdrnt ISO build (CachyOS live, COSMIC). Installer branch: \`qdrnt\` of mrquantumoff/cachyos-calamares."
             echo
@@ -166,6 +215,14 @@ jobs:
           \`\`\`
 
           On Windows: \`Get-FileHash ${name} -Algorithm SHA256\`, and compare with the \`.sha256\` file.
+
+          The checksum shows that the download is complete. The \`.sig\` shows that it is ours (key fingerprint \`${fingerprint}\`):
+
+          \`\`\`sh
+          curl -LO https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/keys/qdrnt-iso.asc
+          gpg --import qdrnt-iso.asc
+          gpg --verify ${name}.sig ${name}
+          \`\`\`
           EOF
           } > notes.md
           gh release create "$TAG" release/* --title "qdrnt $TAG" --notes-file notes.md
