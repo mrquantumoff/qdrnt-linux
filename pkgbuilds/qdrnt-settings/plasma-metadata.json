@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "qdrnt" }],
+        "Category": "",
+        "Description": "The qdrnt look with a top bar with a centred clock and a floating dock",
+        "Id": "org.qdrnt.desktop",
+        "License": "GPLv2+",
+        "Name": "qdrnt"
+    }
+}

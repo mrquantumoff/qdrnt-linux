@@ -1,0 +1,29 @@
+# The packages whose presence changes what `apply` writes.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = qdrnt-settings
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = qdrnt-plasma
+Target = plasma-workspace
+Target = plasma-wallpaper-waywallen
+Target = kwin-effects-better-blur-dx
+Target = kwin-effect-rounded-corners-git
+Target = papirus-icon-theme
+Target = ttf-fira-sans
+Target = ttf-firacode-nerd
+Target = kwi
+Target = zen-browser-bin
+Target = mangohud
+Target = libvirt
+
+[Action]
+Description = Applying qdrnt defaults...
+When = PostTransaction
+Exec = /usr/lib/qdrnt/apply

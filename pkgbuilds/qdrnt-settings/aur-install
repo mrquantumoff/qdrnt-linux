@@ -1,0 +1,83 @@
+#!/bin/bash
+# Build an AUR package as a throwaway user and install it, for packages that
+# can't come prebuilt from [qdrnt].
+# Usage: aur-install <pkgbase> <pkgname>...   (pkgnames: split packages to install)
+# Exits with 3 if the package does not compile, 1 for anything a retry may fix.
+set -u
+[[ $EUID -eq 0 && $# -ge 2 ]] || { echo "usage (as root): aur-install <pkgbase> <pkgname>..." >&2; exit 2; }
+
+base="$1"; shift
+build_user=qdrnt-aur
+workdir=/var/tmp/qdrnt-aur
+dir="$workdir/$base"
+installed_deps=()
+
+log() { echo "[aur-install] $*"; }
+
+exec 9>/run/qdrnt-aur.lock
+flock 9
+
+# pacman fails at once when another one runs, e.g. the upgrade that started us.
+pac() {
+    local i
+    for ((i = 0; i < 360; i++)); do
+        [[ -e /var/lib/pacman/db.lck ]] || break
+        sleep 5
+    done
+    pacman --noconfirm "$@" 9>&-
+}
+
+cleanup() {
+    # Remove the make dependencies we pulled in, if nothing else needs them now.
+    if ((${#installed_deps[@]})); then
+        mapfile -t remove < <(comm -12 <(printf '%s\n' "${installed_deps[@]}" | sort -u) <(pacman -Qdtq | sort))
+        ((${#remove[@]})) && pac -Rns "${remove[@]}"
+    fi
+    userdel -r "$build_user" &>/dev/null
+    rm -rf "$workdir"
+}
+trap cleanup EXIT
+
+fail() { log "$base: $*"; exit 1; }
+as_builder() { runuser -u "$build_user" -- "$@"; }
+
+rm -rf "$workdir"
+mkdir -p "$workdir"
+id "$build_user" &>/dev/null || useradd --system --home-dir "$workdir/home" --no-create-home "$build_user" \
+    || fail "useradd failed"
+install -d -o "$build_user" "$workdir" "$workdir/home"
+
+log "building $base"
+as_builder git clone --quiet --depth 1 "https://aur.archlinux.org/${base}.git" "$dir" || fail "cloning failed"
+
+# Dependencies are installed here, the build user has no sudo. Only those in the
+# pkgbase section (before the first `pkgname =`): `pacman -U` resolves the rest.
+# `pacman -T` honours provides, so rustup already satisfies rust.
+mapfile -t missing < <(
+    { echo base-devel; sed -n '/^pkgname = /q; s/^\s*\(make\|check\)\?depends = //p' "$dir/.SRCINFO"; } \
+        | sort -u | xargs -r pacman -T
+)
+if ((${#missing[@]})); then
+    before="$(pacman -Qq)"
+    pac -S --needed --asdeps "${missing[@]}" || fail "installing dependencies failed"
+    mapfile -t installed_deps < <(comm -13 <(sort <<<"$before") <(pacman -Qq | sort))
+fi
+
+# rustup without a toolchain can't build Rust packages.
+if pacman -Qq rustup &>/dev/null; then
+    as_builder rustup default stable >/dev/null 2>&1 || log "rustup toolchain install failed"
+fi
+
+cd "$dir" || exit 1
+build=(as_builder env HOME="$workdir/home" PKGDEST="$workdir/out" makepkg --noconfirm --nocheck)
+"${build[@]}" --verifysource || fail "downloading the sources failed"
+"${build[@]}" || { log "$base: building failed"; exit 3; }
+
+files=()
+for name in "$@"; do
+    for f in "$workdir/out/$name"-*.pkg.tar.zst; do
+        [[ "$(basename "$f")" =~ ^${name}-[^-]+-[^-]+-[^-]+\.pkg\.tar\.zst$ ]] && files+=("$f")
+    done
+done
+((${#files[@]})) || fail "no packages were built"
+pac -U "${files[@]}" || fail "installing failed"

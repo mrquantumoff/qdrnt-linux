@@ -1,0 +1,54 @@
+#!/bin/bash
+# Rebuild the KWin effects that were built for another KWin version. KWin only
+# loads effects made for exactly its own version, so each KWin update turns them
+# off. Runs from qdrnt-kwin-effects.service, after KWin updates and at boot.
+set -u
+
+header=/usr/include/kwin/config-kwin.h
+failed=/var/lib/qdrnt/kwin-effects.failed
+
+log() { echo "[kwin-effects] $*"; }
+
+# The upgrade that started us may still be running.
+for ((i = 0; i < 360; i++)); do
+    [[ -e /var/lib/pacman/db.lck ]] || break
+    sleep 5
+done
+
+[[ -r "$header" ]] || exit 0
+kwin="$(sed -n 's/^#define KWIN_PLUGIN_VERSION_STRING "\(.*\)"/\1/p' "$header")"
+[[ -n "$kwin" ]] || { log "no KWin version in $header"; exit 1; }
+
+# built_for <package>: the KWin version in the plugin's metadata
+built_for() {
+    pacman -Qlq "$1" | grep '/kwin/effects/plugins/.*\.so$' \
+        | xargs -r grep -ahoP 'org\.kde\.kwin\.EffectPluginFactory\K[0-9.]+' | head -n1
+}
+
+rc=0
+for pkg in kwin-effects-better-blur-dx kwin-effect-rounded-corners-git; do
+    pacman -Qq "$pkg" &>/dev/null || continue
+    [[ "$(built_for "$pkg")" != "$kwin" ]] || continue
+
+    # Don't repeat a failed build on every boot: wait for a new AUR commit or KWin.
+    commit="$(git ls-remote "https://aur.archlinux.org/${pkg}.git" HEAD | cut -f1)"
+    [[ -n "$commit" ]] || { log "the AUR is unreachable, retrying on the next boot"; rc=1; continue; }
+    attempt="$pkg $kwin $commit"
+    if grep -qxF "$attempt" "$failed" 2>/dev/null; then
+        log "$pkg does not build for KWin $kwin yet"
+        continue
+    fi
+
+    log "rebuilding $pkg for KWin $kwin"
+    /usr/lib/qdrnt/aur-install "$pkg" "$pkg"
+    status=$?
+    if [[ "$(built_for "$pkg")" == "$kwin" ]]; then
+        log "$pkg is ready, it loads on the next login"
+    else
+        log "rebuilding $pkg failed"
+        # 0 is a build that still targets another KWin.
+        ((status == 0 || status == 3)) && echo "$attempt" >> "$failed"
+        rc=1
+    fi
+done
+exit "$rc"

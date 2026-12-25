@@ -1,0 +1,130 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2154
+# KDE Plasma defaults, sourced by apply, which sets $share. All of it is
+# system-wide, so it reaches every user and System Settings changes win:
+#   - /usr/local/share/plasma/look-and-feel/org.qdrnt.desktop: global theme with
+#     the panel layout (top bar + floating dock) and the theme picks: those of
+#     qdrnt Glass (qdrnt-plasma), or Breeze Dark with Papirus-Dark icons without
+#     it. Plasma copies its `defaults` into ~/.config/kdedefaults on login and
+#     runs its layout script for users without a panel layout yet.
+#   - /etc/xdg/kdeglobals, kwinrc, breezerc: fonts, accent colour from the
+#     wallpaper, dark colours, KWin effects and window borders.
+#   - /etc/xdg/autostart: the waywallen daemon, when its wallpaper is used.
+
+font() { echo "Fira Sans,$1,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"; }
+
+kde_defaults() {
+    local lnf=org.qdrnt.desktop
+    local lnf_dir="/usr/local/share/plasma/look-and-feel/$lnf"
+    managed "$lnf_dir/metadata.json" < "$share/plasma-metadata.json"
+
+    local icon_theme=breeze-dark
+    has_pkg papirus-icon-theme && icon_theme=Papirus-Dark
+
+    local glass_defaults=/usr/share/plasma/look-and-feel/org.qdrnt.glass.desktop/contents/defaults
+    local glass=false scheme=BreezeDark
+    if has_pkg qdrnt-plasma && [[ -f "$glass_defaults" ]]; then
+        glass=true
+        scheme=QdrntGlass
+        managed "$lnf_dir/contents/defaults" < "$glass_defaults"
+        # Follows the wallpaper's colours. It also creates the Papirus-qdrnt icon
+        # theme the defaults name, in each user's home.
+        once qdrnt-adapt systemctl --global enable qdrnt-adapt.service
+    else
+        managed "$lnf_dir/contents/defaults" <<INI
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[kdeglobals][General]
+ColorScheme=BreezeDark
+
+[kdeglobals][Icons]
+Theme=$icon_theme
+
+[plasmarc][Theme]
+name=default
+
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+
+[ksplashrc][KSplash]
+Theme=org.kde.breeze.desktop
+INI
+    fi
+
+    # The waywallen plugin only shows what its daemon sends, so without the
+    # daemon's Flatpak the wallpaper stays Plasma's own.
+    local wallpaper="" autostart=/etc/xdg/autostart/org.waywallen.waywallen.desktop
+    if has_pkg plasma-wallpaper-waywallen && flatpak info --system org.waywallen.waywallen &>/dev/null; then
+        wallpaper=org.waywallen.kde
+        managed "$autostart" < "$share/waywallen.desktop"
+    else
+        unmanaged "$autostart"
+    fi
+    sed "s/@WALLPAPER@/$wallpaper/" "$share/plasma-layout.js" \
+        | managed "$lnf_dir/contents/layouts/org.kde.plasma.desktop-layout.js"
+
+    # --- kdeglobals ---
+    local fonts=() wm_font="" terminal=()
+    if has_pkg ttf-fira-sans; then
+        fonts+=("font=$(font 10)" "menuFont=$(font 10)" "toolBarFont=$(font 10)" "smallestReadableFont=$(font 8)")
+        wm_font="activeFont=$(font 10)"
+    fi
+    if has_pkg ttf-firacode-nerd; then
+        fonts+=("fixed=FiraCode Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0")
+    fi
+    if has_pkg kwi; then
+        terminal=("TerminalApplication=kwi" "TerminalService=org.kde.kwi.desktop")
+    fi
+    {
+        printf '%s\n' "[General]" "ColorScheme=$scheme"
+        # qdrnt-adapt puts the accent in the colour scheme itself.
+        $glass || echo "accentColorFromWallpaper=true"
+        printf '%s\n' "XftAntialias=true" "XftHintStyle=hintslight" "XftSubPixel=none" \
+            "${fonts[@]}" "${terminal[@]}"
+        printf "\n%s\n%s\n" "[Icons]" "Theme=$icon_theme"
+        printf "\n%s\n%s\n" "[KDE]" "LookAndFeelPackage=$lnf"
+        # The scheme's colours, so KDE apps are dark before anything is set per user.
+        awk -v wm_font="$wm_font" '
+            /^[[:space:]]*$/ { next }
+            /^\[/ { keep = ($0 ~ /^\[(ColorEffects|Colors):/ || $0 == "[WM]") }
+            keep { print }
+            keep && $0 == "[WM]" && wm_font != "" { print wm_font }
+        ' "/usr/share/color-schemes/$scheme.colors" | sed 's/^\[/\n[/'
+    } | managed /etc/xdg/kdeglobals
+
+    # --- kwinrc: effects, borders, Meta opens KRunner ---
+    local plugins=() blur=() corners=()
+    if has_pkg kwin-effects-better-blur-dx; then
+        plugins+=("better_blur_dxEnabled=true" "blurEnabled=false")
+        blur=("[Effect-better-blur-dx]" "BlurDecorations=true" "BlurDocks=true" "BlurMenus=true"
+              "BlurStrength=9" "Brightness=70" "Saturation=160" "ForceContrastParams=true"
+              "RefractionStrength=12" "RefractionEdgeSize=20" "RefractionCornerRadius=20"
+              "CornerRadius=16" "NoiseStrength=4" 'WindowClasses=zen\nkwi\nkonsole\ncider')
+    fi
+    if ! $glass && has_pkg kwin-effect-rounded-corners-git; then
+        plugins+=("kwin4_effect_shapecornersEnabled=true")
+        corners=("[Round-Corners]" "ActiveOutlinePalette=0" "ActiveOutlineUseCustom=false"
+                 "ActiveOutlineUsePalette=true" "ActiveSecondOutlinePalette=4" "InactiveCornerRadius=16"
+                 "InactiveOutlineThickness=0" "InactiveSecondOutlineThickness=0" "OutlineThickness=0"
+                 "SecondOutlineThickness=0" "Size=16" "Squircleness=0.6" "UseSquircleShape=false")
+    fi
+    {
+        printf '%s\n' "[ModifierOnlyShortcuts]" "Meta=org.kde.krunner,/App,,toggleDisplay"
+        printf '\n%s\n' "[org.kde.kdecoration2]"
+        printf '%s\n' "BorderSize=NoSides" "BorderSizeAuto=false"
+        if ((${#plugins[@]})); then echo; printf '%s\n' "[Plugins]" "${plugins[@]}"; fi
+        if ((${#blur[@]})); then echo; printf '%s\n' "${blur[@]}"; fi
+        if ((${#corners[@]})); then echo; printf '%s\n' "${corners[@]}"; fi
+    } | managed /etc/xdg/kwinrc
+
+    # --- breezerc: no window outline; corners come from the effect ---
+    {
+        printf '%s\n' "[Common]" "OutlineEnabled=false" "OutlineIntensity=OutlineOff"
+        if has_pkg kwin-effect-rounded-corners-git; then echo "RoundedCorners=false"; fi
+    } | managed /etc/xdg/breezerc
+}

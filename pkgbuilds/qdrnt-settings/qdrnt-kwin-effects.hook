@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = kwin
+
+[Action]
+Description = Rebuilding KWin effects in the background...
+When = PostTransaction
+Exec = /usr/bin/systemctl start --no-block qdrnt-kwin-effects.service

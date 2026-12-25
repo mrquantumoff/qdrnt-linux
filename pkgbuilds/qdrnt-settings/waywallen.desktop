@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Waywallen
+Comment=Wallpaper Manager for Linux
+Exec=/usr/lib/qdrnt/waywallen-daemon
+Icon=org.waywallen.waywallen
+Terminal=false
+StartupNotify=false
+OnlyShowIn=KDE;
+X-Flatpak=org.waywallen.waywallen

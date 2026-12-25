@@ -1,0 +1,23 @@
+# qdrnt's system defaults, for new installs and existing ones alike.
+pkgname=qdrnt-settings
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="qdrnt system defaults: zsh, KDE Plasma, MangoHud, disk maintenance, KWin effect rebuilds"
+arch=(any)
+url="https://github.com/mrquantumoff/qdrnt-linux"
+license=(GPL-3.0-or-later)
+depends=(bash git pacman-contrib smartmontools util-linux)
+optdepends=('base-devel: rebuild KWin effects after KWin updates')
+
+# No source array, so every file next to this PKGBUILD counts without checksums.
+package() {
+  cd "$startdir"
+  install -Dm755 -t "$pkgdir/usr/lib/qdrnt" apply aur-install kwin-effects waywallen-daemon
+  install -Dm644 -t "$pkgdir/usr/lib/qdrnt" managed.sh kde.sh
+  install -Dm644 -t "$pkgdir/usr/share/qdrnt" qdrnt.zsh MangoHud.conf mimeapps.list \
+    plasma-layout.js plasma-metadata.json waywallen.desktop
+  install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" qdrnt-settings.hook qdrnt-kwin-effects.hook
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/system" qdrnt-kwin-effects.service
+  install -d "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+  ln -s ../qdrnt-kwin-effects.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/"
+}

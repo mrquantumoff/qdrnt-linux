@@ -1,0 +1,62 @@
+#!/bin/bash
+# Write qdrnt's system defaults for the packages that are installed. Runs from
+# qdrnt-settings.hook, and at the end of the installer. Safe to run again.
+set -u
+[[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
+
+share=/usr/share/qdrnt
+# shellcheck source=pkgbuilds/qdrnt-settings/managed.sh
+source /usr/lib/qdrnt/managed.sh
+# shellcheck source=pkgbuilds/qdrnt-settings/kde.sh
+source /usr/lib/qdrnt/kde.sh
+
+# --- zsh: installs from before this package source the /usr/local path --------
+old_zsh=/usr/local/share/qdrnt/qdrnt.zsh
+if [[ -f "$old_zsh" && ! -L "$old_zsh" ]]; then
+    install -Dm644 "$old_zsh" "$state/replaced$old_zsh"
+    ln -sf "$share/qdrnt.zsh" "$old_zsh"
+fi
+
+# --- ~/.cargo/bin on PATH (rustup, cargo install) -----------------------------
+managed /etc/profile.d/qdrnt-cargo.sh <<'SH'
+# qdrnt: binaries from rustup and `cargo install`
+case ":$PATH:" in
+    *":$HOME/.cargo/bin:"*) ;;
+    *) PATH="$HOME/.cargo/bin:$PATH" ;;
+esac
+export PATH
+SH
+
+# --- virt-manager uses the system connection ----------------------------------
+if has_pkg libvirt; then
+    echo 'export LIBVIRT_DEFAULT_URI="qemu:///system"' | managed /etc/profile.d/qdrnt-libvirt.sh
+else
+    unmanaged /etc/profile.d/qdrnt-libvirt.sh
+fi
+
+# --- Zen as the default browser -----------------------------------------------
+if has_pkg zen-browser-bin; then
+    managed /etc/xdg/mimeapps.list < "$share/mimeapps.list"
+    echo "BROWSER=zen-browser" | managed /etc/environment.d/90-qdrnt-browser.conf
+else
+    unmanaged /etc/xdg/mimeapps.list
+    unmanaged /etc/environment.d/90-qdrnt-browser.conf
+fi
+
+# --- MangoHud config for users created later ----------------------------------
+if has_pkg mangohud; then
+    grep -v '^output_folder=' "$share/MangoHud.conf" | managed /etc/skel/.config/MangoHud/MangoHud.conf
+else
+    unmanaged /etc/skel/.config/MangoHud/MangoHud.conf
+fi
+
+# --- KDE Plasma ---------------------------------------------------------------
+if has_pkg plasma-workspace; then kde_defaults; fi
+
+# --- Disk maintenance ---------------------------------------------------------
+if [[ "$(findmnt -no FSTYPE /)" == btrfs ]]; then
+    once btrfs-scrub systemctl enable --now btrfs-scrub@-.timer
+fi
+once smartd systemctl enable --now smartd.service
+once paccache systemctl enable --now paccache.timer
+exit 0

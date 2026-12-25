@@ -1,0 +1,14 @@
+[Unit]
+Description=Rebuild KWin effects for the installed KWin
+Documentation=https://github.com/mrquantumoff/qdrnt-linux
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/usr/include/kwin/config-kwin.h
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/qdrnt/kwin-effects
+TimeoutStartSec=infinity
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
