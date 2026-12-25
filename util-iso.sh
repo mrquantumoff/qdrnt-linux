@@ -172,10 +172,14 @@ run_build() {
     [ -f "${_localrepo}/qdrnt-local.db.tar.gz" ] || die "Missing ${_localrepo}/qdrnt-local.db.tar.gz - run scripts/build-packages.sh first"
     sed -i "s|@QDRNT_LOCALREPO@|${_localrepo}|" ${work_dir}/archiso/pacman.conf
 
-    # Carry the Plasma theme package on the ISO: the installer uses it when the
-    # [qdrnt] repo is unreachable. Not installed live, that would pull in Plasma.
-    install -Dm644 "${_localrepo}"/qdrnt-plasma-[0-9]*.pkg.tar.zst \
-        ${work_dir}/archiso/airootfs/etc/calamares/scripts/qdrnt-plasma.pkg.tar.zst || die "qdrnt-plasma is missing from ${_localrepo}"
+    # Carry the settings and Plasma theme packages on the ISO: the installer uses
+    # them when the [qdrnt] repo is unreachable. Not installed live: the theme
+    # would pull in Plasma, and the settings are for installed systems.
+    local _pkg
+    for _pkg in qdrnt-settings qdrnt-plasma; do
+        install -Dm644 "${_localrepo}"/${_pkg}-[0-9]*.pkg.tar.zst \
+            ${work_dir}/archiso/airootfs/etc/calamares/scripts/${_pkg}.pkg.tar.zst || die "${_pkg} is missing from ${_localrepo}"
+    done
 
     msg "Start [Build ISO]"
 

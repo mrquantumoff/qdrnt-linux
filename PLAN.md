@@ -90,11 +90,18 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   and it becomes the `plugins=(...)` line in `~/.zshrc`. The fork patches
   packagechooser so multi-select toggles on click and `default` can be a
   list.
-- **zsh config:** `calamares/src/scripts/qdrnt.zsh` is installed to
-  `/usr/local/share/qdrnt/qdrnt.zsh`. It sets up oh-my-zsh with the duellj
-  theme, history settings, zsh-autosuggestions and zsh-syntax-highlighting.
-  The live ISO gets the same file through the
-  `90-qdrnt-live-zsh.hook` build hook.
+- **System defaults:** `pkgbuilds/qdrnt-settings/`, installed by `qdrnt-setup`
+  from `[qdrnt]`, or else the copy on the ISO. Its pacman hook runs
+  `/usr/lib/qdrnt/apply`, which writes the files that depend on what is
+  installed (KDE, browser, MangoHud, `/etc/profile.d`) and turns on scrub,
+  smartd and paccache. `managed.sh` records a hash per written file, so edited
+  files are left alone. `qdrnt-aur` runs `apply` once more at the end, because
+  the waywallen Flatpak has no pacman hook. The live ISO gets only `qdrnt.zsh`
+  out of the package, through the `90-qdrnt-live-zsh.hook` build hook.
+- **KWin effects:** `/usr/lib/qdrnt/kwin-effects` compares the KWin version in
+  the effect's plugin metadata with the installed one, and rebuilds the effect
+  with `/usr/lib/qdrnt/aur-install`. A build that fails is not tried again until
+  KWin or the AUR package changes.
 - **The `qdrnt-setup` post-install script:**
   - Enables `docker.socket` and adds the user to the `docker` group. The group
     is also created up front in `users.conf`.
@@ -107,16 +114,14 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
     the ufw step itself is now gucc's native `enable-ufw`).
   - Adds the Flathub remote system-wide, installs Spotify (`com.spotify.Client`),
     and on COSMIC installs five COSMIC applets from Flathub.
-  - Makes Zen the default browser (`/etc/xdg/mimeapps.list`, `BROWSER`).
-  - Enables `tailscaled`, opens LocalSend's port 53317 in ufw, enables
-    `psd.service` globally, and puts `~/.cargo/bin` on `PATH`.
+  - Enables `tailscaled`, opens LocalSend's port 53317 in ufw, and enables
+    `psd.service` globally.
   - Enables `snapper-timeline.timer`, `snapper-cleanup.timer` and (when
     installed) `limine-snapper-sync.service`.
   - Enables `apparmor.service`, `bpftune.service`,
     `dmemcg-booster-system.service`, and globally `dmemcg-booster-user.service`
     and `arch-update.timer`.
-  - Installs the bundled `MangoHud.conf` to `~/.config/MangoHud/MangoHud.conf`
-    and `/etc/skel/.config/MangoHud/MangoHud.conf` when `mangohud` is installed.
+  - Writes `~/.config/MangoHud/MangoHud.conf` when `mangohud` is installed.
 - **AUR at install time:** `src/scripts/qdrnt-aur` (from
   `shellprocess@qdrnt_setup`) installs from `[qdrnt]`, or builds when the repo
   can't provide them, `audioclock`, `seuil-git`, `zapfast-bin`,
@@ -130,8 +135,8 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`,
   `gnome-shell-extension-waywallen` with `gnome-shell`. It also installs
   `org.waywallen.waywallen` from Flathub. Only the theme is carried on the ISO.
-- **KDE defaults:** `src/scripts/qdrnt-kde` runs after `qdrnt-aur` when
-  `plasma-workspace` is installed. It writes the `org.qdrnt.desktop`
+- **KDE defaults:** `kde.sh` in `qdrnt-settings` runs when `plasma-workspace` is
+  installed. It writes the `org.qdrnt.desktop`
   look-and-feel package to `/usr/local/share/plasma/look-and-feel/` and sets it
   as `LookAndFeelPackage` in `/etc/xdg/kdeglobals`. Its `contents/defaults`
   (those of qdrnt Glass; Breeze Dark and Papirus-Dark if `qdrnt-plasma` is missing) is copied to
@@ -141,7 +146,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   only if `plasma-wallpaper-waywallen` was built and the Flatpak daemon is
   installed. Then it also autostarts the daemon on KDE
   (`/etc/xdg/autostart/org.waywallen.waywallen.desktop` running
-  `/usr/local/bin/qdrnt-waywallen-daemon`), since the plugin only shows what
+  `/usr/lib/qdrnt/waywallen-daemon`), since the plugin only shows what
   the daemon sends. `/etc/xdg/kdeglobals` also
   carries the fonts, the accent colour from the wallpaper and the Breeze Dark
   colour groups. `/etc/xdg/kwinrc` and `breezerc` carry the effect settings,
@@ -199,12 +204,24 @@ On a native Arch or CachyOS host:
 sudo scripts/build-packages.sh && sudo ./buildiso.sh -p desktop
 ```
 
+## Checks
+
+- `scripts/check-packages.py` (`check-packages.yml`, daily) looks up every
+  package the ISO and the installer ask for. The installer skips a missing
+  optional package without failing, so nothing else would notice.
+- `tests/iso/test-iso.py <iso>` boots an ISO in QEMU, runs its own Calamares
+  jobs without the pages (`tests/iso/guest/main.py` presets the choices), boots
+  the result and runs `tests/iso/guest/check-installed.sh` in it. It needs KVM
+  and OVMF. The pages themselves are not tested.
+
 ## Monthly releases
 
 `.github/workflows/monthly-iso.yml` runs at 04:00 UTC on the 1st of each month
 and can also be started by hand (Actions, then "Run workflow"). It builds in a
 privileged `cachyos/cachyos` container (`scripts/ci-build.sh`) and publishes a
-GitHub release tagged `vYYYY.MM.DD`. GitHub caps release assets at 2 GiB, so
+GitHub release tagged `vYYYY.MM.DD`. Before that, the ISO must pass the install
+test with KDE and COSMIC, and `scripts/sign-iso.sh` signs it with the
+`ISO_GPG_KEY` secret (public key: `keys/qdrnt-iso.asc`). GitHub caps release assets at 2 GiB, so
 the ISO is uploaded as `.partNN` pieces plus a `.sha256` of the whole ISO.
 Rebuild it with `cat *.iso.part* > qdrnt.iso`. When the SourceForge secrets are
 set, the whole ISO is also uploaded there and linked from the release notes.

@@ -13,6 +13,15 @@ branch `qdrnt`, included here as the `calamares/` submodule).
 **Download:** see [Releases](https://github.com/mrquantumoff/qdrnt-linux/releases).
 A new ISO is built automatically on the 1st of every month.
 
+**Verify:** ISOs from January 2027 on are signed with
+[`keys/qdrnt-iso.asc`](keys/qdrnt-iso.asc), fingerprint
+`FC0CEBDB9B2FD4E29D10EB3EDC86F0C14C2E17B6`:
+
+```sh
+gpg --import keys/qdrnt-iso.asc
+gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
+```
+
 ## Differences from the stock CachyOS ISO
 
 ### Live session
@@ -73,20 +82,17 @@ Post-install setup (`qdrnt-setup`):
 - **Docker:** enables `docker.socket` and adds the new user to the `docker`
   group.
 - **libvirt:** enables `libvirtd.socket`, autostarts the `default` NAT
-  network, adds the user to `libvirt` and `kvm`, and sets
-  `LIBVIRT_DEFAULT_URI=qemu:///system`. It also lets traffic through
+  network, and adds the user to `libvirt` and `kvm`. It also lets traffic through
   `virbr0` in ufw, so guests get DHCP and NAT.
-- **zsh:** installs `/usr/local/share/qdrnt/qdrnt.zsh`. It writes `~/.zshrc`
-  (and `/etc/skel/.zshrc`) with the plugins picked on the "Zsh plugins" page.
-  Edit the `plugins=(...)` line later to change them.
+- **zsh:** writes `~/.zshrc` (and `/etc/skel/.zshrc`) with the plugins picked
+  on the "Zsh plugins" page. Edit the `plugins=(...)` line later to change
+  them. The rest comes from `/usr/share/qdrnt/qdrnt.zsh`.
 - **NVIDIA GPU detected:** if Docker is installed, installs
   `nvidia-container-toolkit` and configures Docker to use it. **CUDA** and
   **cuDNN** are opt-in via the **qdrnt CUDA** package group.
 - **Flatpak:** adds the **Flathub** remote system-wide and installs **Spotify**
   (`com.spotify.Client`). On COSMIC, installs the Caffeine, Cargo Watch,
   Dynamic Island, Clip Keep and Connected applets from Flathub.
-- **Browser:** makes **Zen** the default (`/etc/xdg/mimeapps.list`,
-  `BROWSER`).
 - **Tailscale / LocalSend / psd:** enables `tailscaled`, opens LocalSend's
   port (53317 tcp+udp) in ufw, and enables `psd.service` for all users.
 - **Snapshots:** on Btrfs installs, installs `cachyos-snapper-support`,
@@ -98,9 +104,8 @@ Post-install setup (`qdrnt-setup`):
   `apparmor.d` profiles), `bpftune.service`, `dmemcg-booster-system.service`
   (plus the user service for everyone) and cachy-update's `arch-update.timer`
   for everyone.
-- **MangoHud:** installs the bundled `MangoHud.conf` (top-right Fira Sans HUD
-  with GPU/CPU/RAM/FPS stats) to `~/.config/MangoHud/MangoHud.conf` and
-  `/etc/skel/.config/MangoHud/MangoHud.conf`.
+- **MangoHud:** writes `~/.config/MangoHud/MangoHud.conf` (top-right Fira Sans
+  HUD with GPU/CPU/RAM/FPS stats).
 - **AUR packages (`qdrnt-aur`):** installs `audioclock`, `seuil-git`
   (its user service enabled for everyone), `zapfast-bin`,
   `gearshift-git`, `spicetify-cli` (with Spicetify Marketplace plus the latest
@@ -113,22 +118,45 @@ Post-install setup (`qdrnt-setup`):
   COSMIC. On KDE it also installs the `qdrnt-plasma` theme and
   builds the `kwin-effects-better-blur-dx` KWin effect. The waywallen daemon comes
   from Flathub. A failed build is skipped.
-- **KDE Plasma defaults (`qdrnt-kde`):** installs the `org.qdrnt.desktop`
-  global theme to `/usr/local/share/plasma/look-and-feel/` and writes
-  `/etc/xdg/kdeglobals`, `kwinrc` and `breezerc`. Every user gets Breeze Dark
-  with an accent colour from the wallpaper, Papirus-Dark icons, Fira Sans /
-  FiraCode Nerd fonts, kwi as the terminal, no window side borders, and Meta
-  opening KRunner. The panel layout is a floating 40 px top bar (pager, app
-  menu, centred clock, tray, logout) and a floating dock that moves out of
-  the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the
-  waywallen wallpaper (its daemon starts on login) and Better Blur DX and
-  rounded corners are on, each only when its build or Flatpak install
-  succeeded. These are system defaults, so anything changed in
-  System Settings wins.
-- **Rust:** `~/.cargo/bin` is on `PATH` for every user
-  (`/etc/profile.d/qdrnt-cargo.sh` and `qdrnt.zsh`).
+- **System defaults (`qdrnt-settings`):** see below.
 - **Firewall:** KDE Connect ports are opened by CachyOS's standard ufw step.
 - **Easy Anti-Cheat (`qdrnt-eac`):** see below.
+
+### System defaults (`qdrnt-settings`)
+
+The defaults live in a package in the `[qdrnt]` repo, so fixes reach existing
+installs with normal updates. The installer adds it. On a system installed
+before it existed, run:
+
+```sh
+sudo pacman -Syu qdrnt-settings
+```
+
+It sets up, for the packages that are installed:
+
+- **KDE Plasma:** the `org.qdrnt.desktop` global theme. Every user gets qdrnt
+  Glass (Breeze Dark without it), an accent colour from the wallpaper, Fira
+  Sans / FiraCode Nerd fonts, kwi as the terminal, no window side borders, and
+  Meta opening KRunner. The panel layout is a floating 40 px top bar (pager,
+  app menu, centred clock, tray, logout) and a floating dock that moves out of
+  the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the
+  waywallen wallpaper (its daemon starts on login) and Better Blur DX, each
+  only when it is installed.
+- **Everything else:** the zsh config, Zen as the default browser, the MangoHud
+  config for new users, `~/.cargo/bin` on `PATH`, and virt-manager's system
+  connection.
+- **Disk maintenance:** a monthly Btrfs scrub, SMART monitoring (`smartd`) and a
+  weekly cleanup of the package cache. Each is turned on once, so it stays off
+  if you disable it. A failing drive shows up in `journalctl -u smartd`.
+- **Better Blur after KWin updates:** KWin only loads effects built for its exact
+  version, so `qdrnt-kwin-effects.service` rebuilds Better Blur (from the AUR,
+  in the background) after each KWin update. Log out and in once to load it. To
+  turn this off, run `sudo systemctl mask qdrnt-kwin-effects.service`.
+
+These are system defaults, so anything changed in System Settings wins. A file
+you edit in `/etc` is never overwritten: the new default goes to
+`/var/lib/qdrnt/new/`. Files that were there before the package are kept in
+`/var/lib/qdrnt/replaced/`.
 
 ### Easy Anti-Cheat kernel
 

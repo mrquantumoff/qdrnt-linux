@@ -18,7 +18,9 @@ var LAUNCHERS = [
     "dev.zed.Zed.desktop",
     "systemsettings.desktop",
     "org.kde.dolphin.desktop"
-].map(function (id) { return "applications:" + id; });
+].filter(function (id) {
+    return applicationExists(id); // a pinned app that is missing shows as an empty icon
+}).map(function (id) { return "applications:" + id; });
 
 panels().forEach(function (p) { p.remove(); });
 

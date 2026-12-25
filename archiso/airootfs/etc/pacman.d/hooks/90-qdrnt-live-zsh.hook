@@ -10,4 +10,4 @@ Target = qdrnt-calamares
 Description = Setting up the qdrnt zsh configuration for the live user...
 When = PostTransaction
 Depends = sh
-Exec = /bin/sh -c '[ -r /etc/calamares/scripts/qdrnt.zsh ] && install -Dm644 /etc/calamares/scripts/qdrnt.zsh /usr/local/share/qdrnt/qdrnt.zsh && printf "%s\n" "# qdrnt live session: oh-my-zsh (duellj theme)" "source /usr/local/share/qdrnt/qdrnt.zsh" > /etc/skel/.zshrc'
+Exec = /bin/sh -c 'bsdtar -xf /etc/calamares/scripts/qdrnt-settings.pkg.tar.zst -C / usr/share/qdrnt/qdrnt.zsh && printf "%s\n" "# qdrnt live session: oh-my-zsh (duellj theme)" "source /usr/share/qdrnt/qdrnt.zsh" > /etc/skel/.zshrc'

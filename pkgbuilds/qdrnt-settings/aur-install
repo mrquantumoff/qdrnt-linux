@@ -39,7 +39,7 @@ cleanup() {
 trap cleanup EXIT
 
 fail() { log "$base: $*"; exit 1; }
-as_builder() { runuser -u "$build_user" -- "$@"; }
+as_builder() { runuser -u "$build_user" -- env HOME="$workdir/home" "$@"; }
 
 rm -rf "$workdir"
 mkdir -p "$workdir"
@@ -69,7 +69,7 @@ if pacman -Qq rustup &>/dev/null; then
 fi
 
 cd "$dir" || exit 1
-build=(as_builder env HOME="$workdir/home" PKGDEST="$workdir/out" makepkg --noconfirm --nocheck)
+build=(as_builder env PKGDEST="$workdir/out" makepkg --noconfirm --nocheck)
 "${build[@]}" --verifysource || fail "downloading the sources failed"
 "${build[@]}" || { log "$base: building failed"; exit 3; }
 
