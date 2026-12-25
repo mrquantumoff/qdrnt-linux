@@ -1,0 +1,33 @@
+name: Check packages
+# Every day, and when a list changes: do all packages the ISO and the installer
+# ask for still exist? The installer skips a missing optional package silently.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  push:
+    paths:
+      - archiso/**
+      - calamares
+      - pkgbuilds/**
+      - scripts/check-packages.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src cachyos/cachyos:latest bash -c '
+            set -euo pipefail
+            pacman-key --init
+            pacman-key --populate archlinux cachyos
+            pacman -Syu --noconfirm --needed python-yaml
+            scripts/check-packages.py'
