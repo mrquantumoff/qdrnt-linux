@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "isotest"
+interface:  "python"
+script:     "main.py"

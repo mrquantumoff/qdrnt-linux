@@ -27,3 +27,5 @@ archiso/airootfs/etc/version-tag
 /pkgbuilds/*/src/
 /pkgbuilds/*/pkg/
 *.pkg.tar.zst
+__pycache__/
+/iso-test/
