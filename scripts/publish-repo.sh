@@ -15,7 +15,8 @@
 # QDRNT_REBUILD=1 to build everything. A run waits for one that is already
 # publishing, on this machine or another (qdrnt.lock in the bucket).
 #
-# quadrant-preview-bin follows the newest preview on Quadrant's GitHub releases.
+# quadrant-preview-bin follows Quadrant's GitHub releases like the app's Preview
+# channel: the newest preview, or the stable release once that is as new.
 #
 # Run as root on an Arch/CachyOS host with base-devel, git, gnupg and rclone.
 #
@@ -157,21 +158,25 @@ while read -r base extra; do
 done < "$src_dir/repo/aur-packages"
 
 # render_quadrant_preview <dir>: writes quadrant-preview-bin's PKGBUILD for the
-# newest preview that has its rpm.
+# highest preview or stable version that has its rpm. Of the same YY.MM.REVISION,
+# the stable release is the newer one.
 render_quadrant_preview() {
-    local tag sha auth=()
+    local tag sha pkgver auth=()
     command -v jq >/dev/null || pacman -S --noconfirm --needed jq >&2 || return 1
     [[ -z "${GITHUB_TOKEN:-}" ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
     read -r tag sha < <(curl --fail --silent --show-error --retry 3 "${auth[@]}" \
         "https://api.github.com/repos/QuadrantMC/quadrant/releases?per_page=50" | jq -r '
-            first(.[] | select(.draft | not) | .tag_name as $tag
-                | select($tag | test("^v[0-9.]+-preview[.][0-9]+$"))
+            [.[] | select(.draft | not) | .tag_name as $tag
+                | ($tag | capture("^v(?<version>[0-9]+[.][0-9]+[.][0-9]+)-(stable|preview[.](?<n>[0-9]+))$")) as $v
                 | .assets[] | select(.name == "Quadrant-\($tag[1:])-1.x86_64.rpm")
-                | "\($tag) \(.digest | ltrimstr("sha256:"))")') || return 1
+                | {order: [($v.version | split(".") | map(tonumber)), $v.n == null, ($v.n // "0" | tonumber)],
+                    line: "\($tag) \(.digest | ltrimstr("sha256:"))"}]
+            | max_by(.order).line // empty') || return 1
     [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || return 1
     mkdir -p "$1"
-    # 27.1.0-preview.8 -> 27.1.0preview.8, which pacman sorts before 27.1.0
-    sed -e "s|@TAG@|$tag|" -e "s|@PKGVER@|$(tr -d - <<<"${tag#v}")|" -e "s|@SHA256@|$sha|" \
+    # 27.1.0-preview.8 -> 27.1.0preview.8, which pacman sorts before 27.1.0-stable's 27.1.0
+    pkgver="${tag#v}" pkgver="${pkgver%-stable}"
+    sed -e "s|@TAG@|$tag|" -e "s|@PKGVER@|${pkgver/-/}|" -e "s|@SHA256@|$sha|" \
         "$src_dir/repo/quadrant-preview-bin/PKGBUILD.in" > "$1/PKGBUILD"
 }
 failed=()
@@ -179,7 +184,7 @@ wanted[quadrant-preview-bin]=1
 if render_quadrant_preview "$build_workdir/release-src/quadrant-preview-bin"; then
     sources+=("$build_workdir/release-src/quadrant-preview-bin")
 else
-    echo "::warning::finding Quadrant's newest preview failed, keeping the published version"
+    echo "::warning::finding Quadrant's newest release failed, keeping the published version"
     failed+=(quadrant-preview-bin)
 fi
 

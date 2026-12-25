@@ -1,6 +1,6 @@
-# Quadrant's latest preview, from the rpm on its GitHub release.
-# scripts/publish-repo.sh fills in the @...@ values. The stable release is
-# quadrant-bin, from the AUR.
+# Quadrant's latest preview, or its stable release while that is newer, from the
+# rpm on its GitHub release. scripts/publish-repo.sh fills in the @...@ values.
+# quadrant-bin, from the AUR, has stable releases only.
 pkgname=quadrant-preview-bin
 _tag=@TAG@
 pkgver=@PKGVER@
