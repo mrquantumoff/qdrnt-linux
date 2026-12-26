@@ -1,0 +1,14 @@
+# The servers of the [qdrnt] repo, so a moved or added mirror reaches existing installs.
+pkgname=qdrnt-mirrorlist
+pkgver=1
+pkgrel=1
+pkgdesc="qdrnt repository mirrorlist"
+arch=(any)
+url="https://github.com/mrquantumoff/qdrnt-linux"
+license=(GPL-3.0-or-later)
+backup=(etc/pacman.d/qdrnt-mirrorlist)
+
+# No source array, so the file next to this PKGBUILD counts without checksums.
+package() {
+  install -Dm644 "$startdir/qdrnt-mirrorlist" "$pkgdir/etc/pacman.d/qdrnt-mirrorlist"
+}

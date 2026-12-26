@@ -158,6 +158,20 @@ you edit in `/etc` is never overwritten: the new default goes to
 `/var/lib/qdrnt/new/`. Files that were there before the package are kept in
 `/var/lib/qdrnt/replaced/`.
 
+### Repo mirrors (`qdrnt-mirrorlist`)
+
+The servers of the `[qdrnt]` repo are listed in `/etc/pacman.d/qdrnt-mirrorlist`,
+which the `qdrnt-mirrorlist` package owns. New installs use it. To switch an
+older one, run:
+
+```sh
+sudo pacman -Syu qdrnt-mirrorlist &&
+  sudo sed -i 's|^Server = https://s3\.usequadrant\.dev/qdrnt-repo/.*|Include = /etc/pacman.d/qdrnt-mirrorlist|' /etc/pacman.conf
+```
+
+To remove the package, first put a `Server` line back: pacman does not run when
+an included file is missing.
+
 ### Easy Anti-Cheat kernel
 
 On UEFI with systemd-boot, Limine or rEFInd, the installer adds

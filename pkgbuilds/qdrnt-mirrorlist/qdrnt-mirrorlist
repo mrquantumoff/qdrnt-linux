@@ -1,0 +1,3 @@
+# qdrnt repository mirrorlist, for [qdrnt] in /etc/pacman.conf:
+#   Include = /etc/pacman.d/qdrnt-mirrorlist
+Server = https://s3.usequadrant.dev/qdrnt-repo/$arch

@@ -24,6 +24,7 @@ jobs:
           test -f calamares/CMakeLists.txt
           test -f qdrnt-plasma/CMakeLists.txt
           bash -n pkgbuilds/qdrnt-calamares/PKGBUILD
+          bash -n pkgbuilds/qdrnt-mirrorlist/PKGBUILD
           bash -n pkgbuilds/qdrnt-plasma/PKGBUILD
           bash -n pkgbuilds/qdrnt-settings/PKGBUILD
           bash -n repo/quadrant-preview-bin/PKGBUILD.in

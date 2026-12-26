@@ -48,12 +48,12 @@ def pacstrap():
 
 
 def aur_script():
-    """Packages qdrnt-aur expects in [qdrnt]: `install_aur <pkgbase> <pkgname>`."""
+    """Packages the installer scripts expect in [qdrnt], e.g. `install_aur <pkgbase> <pkgname>`."""
     text = (SCRIPTS / "qdrnt-aur").read_text()
     names = set(re.findall(r"\binstall_aur [\w-]+ ([\w-]+)", text))
     for group in re.findall(r"waywallen_pkgs\+?=\(([^)]*)\)", text):
         names |= set(group.split())
-    return names | {"qdrnt-plasma", "qdrnt-settings"}
+    return names | {"qdrnt-mirrorlist", "qdrnt-plasma", "qdrnt-settings"}
 
 
 def repos():

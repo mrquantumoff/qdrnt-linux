@@ -159,6 +159,9 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   the target `pacman.conf` and imports the bundled keys
   (`src/scripts/cider-repo.asc`, fingerprint
   `A0CD6B993438E22634450CDD2A236C3F42A61682`) so Cider can be installed.
+  It then installs `qdrnt-mirrorlist` (`pkgbuilds/qdrnt-mirrorlist/`) and
+  replaces the `Server` of `[qdrnt]` with an `Include` of
+  `/etc/pacman.d/qdrnt-mirrorlist`. If that install fails, the `Server` stays.
 - **Easy Anti-Cheat:** on UEFI with systemd-boot, Limine or rEFInd, `pacstrap`
   adds `linux-cachyos-eac`, `systemd-boot-cachyos-signed`,
   `cachyos-eac-signing-key`, `sbctl`, `sbsigntools`, `tpm2-tools`

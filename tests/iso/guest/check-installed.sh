@@ -43,6 +43,7 @@ check "zsh is the user's shell" default_shell
 check "zsh loads the qdrnt config" zsh_theme
 check "installer cleaned up" no_installer_left
 check "[qdrnt] works and its signatures verify" repo_signed
+check "[qdrnt] uses qdrnt-mirrorlist" grep -qx "Include = /etc/pacman.d/qdrnt-mirrorlist" /etc/pacman.conf
 check "snapper has snapshots" snapshots
 check "qdrnt-settings is installed" has_pkg qdrnt-settings
 check "qdrnt-settings applied its defaults" defaults_applied
