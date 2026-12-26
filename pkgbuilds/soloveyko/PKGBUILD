@@ -1,0 +1,46 @@
+# Soloveyko (word-synced lyrics) with WebGPU, built from source at a pinned commit.
+# To update, change _commit and _rev (git rev-list --count v$_release..$_commit).
+pkgname=soloveyko
+_release=0.5.0
+_rev=20
+_commit=482dc826fa7f885daddb853f40d63f7a47e92cc4
+pkgver=$_release.r$_rev.g${_commit::7}
+pkgrel=1
+pkgdesc="Word-synced Apple Music lyrics with local AI"
+arch=(x86_64)
+url="https://github.com/mrquantumoff/soloveyko"
+license=(MIT OFL-1.1)
+depends=(alsa-lib gcc-libs glibc hicolor-icon-theme libxcb libxkbcommon libxkbcommon-x11 vulkan-icd-loader wayland xdg-desktop-portal)
+makedepends=(cargo git)
+optdepends=('yt-dlp: open songs from Spotify and YouTube links'
+            'ffmpeg: open more audio formats, such as Opus')
+source=("git+$url.git#commit=$_commit")
+sha256sums=(SKIP)
+
+prepare() {
+    cd "$pkgname"
+    cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+    cd "$pkgname"
+    # RUSTFLAGS would replace the flags in .cargo/config.toml that point the app to /usr/lib/soloveyko.
+    unset RUSTFLAGS
+    export CARGO_TARGET_DIR=target
+    cargo build --release --locked -p soloveyko --features webgpu
+}
+
+package() {
+    cd "$pkgname"
+    install -Dm755 target/release/soloveyko -t "$pkgdir/usr/bin"
+    install -Dm755 target/release/libwebgpu_dawn.so -t "$pkgdir/usr/lib/soloveyko"
+    install -Dm644 packaging/linux/soloveyko.desktop -t "$pkgdir/usr/share/applications"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+    install -Dm644 crates/app/assets/fonts/LICENSE "$pkgdir/usr/share/licenses/$pkgname/Inter-LICENSE"
+
+    local icons="$pkgdir/usr/share/icons/hicolor"
+    install -Dm644 crates/app/icons/icon.svg "$icons/scalable/apps/soloveyko.svg"
+    install -Dm644 crates/app/icons/32x32.png "$icons/32x32/apps/soloveyko.png"
+    install -Dm644 crates/app/icons/128x128.png "$icons/128x128/apps/soloveyko.png"
+    install -Dm644 crates/app/icons/128x128@2x.png "$icons/256x256/apps/soloveyko.png"
+}
