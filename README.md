@@ -87,7 +87,9 @@ Post-install setup (`qdrnt-setup`):
 - **zsh:** writes `~/.zshrc` (and `/etc/skel/.zshrc`) with the plugins picked
   on the "Zsh plugins" page. Edit the `plugins=(...)` line later to change
   them. The rest comes from `/usr/share/qdrnt/qdrnt.zsh`.
-- **NVIDIA GPU detected:** if Docker is installed, installs
+- **NVIDIA GPU detected:** installs [nvapp](https://github.com/raritytiks/nvapp)
+  (low latency, frame limit, DLSS, displays and tuning) from the `[qdrnt]` repo
+  if the card uses NVIDIA's own driver. If Docker is installed, installs
   `nvidia-container-toolkit` and configures Docker to use it. **CUDA** and
   **cuDNN** are opt-in via the **qdrnt CUDA** package group.
 - **Flatpak:** adds the **Flathub** remote system-wide and installs **Spotify**

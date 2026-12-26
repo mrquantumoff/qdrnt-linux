@@ -1,0 +1,30 @@
+# nvapp, settings for NVIDIA graphics cards. The installer adds it when the NVIDIA driver is installed.
+# To update, change pkgver and the checksum (makepkg -g).
+pkgname=nvapp
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Settings for NVIDIA graphics cards: low latency, frame rate, displays and tuning"
+arch=(x86_64)
+url="https://github.com/raritytiks/nvapp"
+license=(MIT)
+depends=(gcc-libs glibc hicolor-icon-theme nvidia-utils polkit qt6-base qt6-declarative qt6-svg)
+# The lib32 packages are for the Vulkan layer of 32-bit games, which CMake silently leaves out without them.
+makedepends=(cmake git lib32-gcc-libs lib32-glibc ninja vulkan-headers vulkan-icd-loader)
+optdepends=('libkscreen: display settings on KDE Plasma'
+            'gamescope: DSR and image scaling')
+options=(!debug)
+source=("git+$url.git#tag=v$pkgver")
+sha256sums=('74fa0541fe52da5ced3451a3dc59ac8672d16ec926e717ee22be926825e4b6cc')
+
+build() {
+    cmake -S nvapp -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}

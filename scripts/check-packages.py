@@ -53,7 +53,7 @@ def aur_script():
     names = set(re.findall(r"\binstall_aur [\w-]+ ([\w-]+)", text))
     for group in re.findall(r"waywallen_pkgs\+?=\(([^)]*)\)", text):
         names |= set(group.split())
-    return names | {"qdrnt-mirrorlist", "qdrnt-plasma", "qdrnt-settings"}
+    return names | {"nvapp", "qdrnt-mirrorlist", "qdrnt-plasma", "qdrnt-settings"}
 
 
 def repos():

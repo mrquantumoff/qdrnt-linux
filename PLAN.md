@@ -14,6 +14,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 | `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (tracks CachyOS `cachyos`) |
 | `qdrnt-plasma/` | Submodule: [mrquantumoff/qdrnt-plasma](https://github.com/mrquantumoff/qdrnt-plasma), branch `main`, the qdrnt Glass Plasma theme, the default look of KDE installs. Packaged by `pkgbuilds/qdrnt-plasma/` for `[qdrnt]` and carried on the ISO as a package file |
 | `pkgbuilds/qdrnt-calamares/` | Builds the installer package from the submodule's working tree |
+| `pkgbuilds/nvapp/` | [nvapp](https://github.com/raritytiks/nvapp), settings for NVIDIA graphics cards, built from its release tag for `[qdrnt]`. Not on the ISO, so `build-packages.sh` skips it |
 | `pkgbuilds/soloveyko-gpu/` | [Soloveyko](https://github.com/mrquantumoff/soloveyko) for `[qdrnt]`, built from its release tag as `soloveyko-gpu` (Vulkan), `soloveyko-cuda` and `soloveyko-cpu`. Not on the ISO, so `build-packages.sh` skips it |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
 | `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*`, the listed AUR packages (Quadrant is `quadrant-bin`) and `quadrant-preview-bin`, Quadrant's newest preview or stable release, into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages whose inputs changed are rebuilt |
@@ -110,6 +111,9 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
     Docker is installed, installs `nvidia-container-toolkit` and runs
     `nvidia-ctk runtime configure`. (`cuda` and `cudnn` are opt-in via the
     **qdrnt CUDA** netinstall group.)
+  - If the display controller is NVIDIA and its driver is installed (something
+    provides `nvidia-utils`), installs `nvapp` from `[qdrnt]`. Cards on nouveau
+    are skipped, because `nvapp` would pull in the driver.
   - Enables `libvirtd.socket`, autostarts the default network, adds the user
     to `libvirt` and `kvm`, and allows `virbr0` in ufw (in `qdrnt-setup`, since
     the ufw step itself is now gucc's native `enable-ufw`).
