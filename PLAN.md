@@ -14,7 +14,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 | `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (tracks CachyOS `cachyos`) |
 | `qdrnt-plasma/` | Submodule: [mrquantumoff/qdrnt-plasma](https://github.com/mrquantumoff/qdrnt-plasma), branch `main`, the qdrnt Glass Plasma theme, the default look of KDE installs. Packaged by `pkgbuilds/qdrnt-plasma/` for `[qdrnt]` and carried on the ISO as a package file |
 | `pkgbuilds/qdrnt-calamares/` | Builds the installer package from the submodule's working tree |
-| `pkgbuilds/soloveyko/` | [Soloveyko](https://github.com/mrquantumoff/soloveyko), built from source at the commit pinned in its PKGBUILD, for `[qdrnt]` |
+| `pkgbuilds/soloveyko-gpu/` | [Soloveyko](https://github.com/mrquantumoff/soloveyko) for `[qdrnt]`, built from its release tag as `soloveyko-gpu` (Vulkan), `soloveyko-cuda` and `soloveyko-cpu`. Not on the ISO, so `build-packages.sh` skips it |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
 | `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*`, the listed AUR packages (Quadrant is `quadrant-bin`) and `quadrant-preview-bin`, Quadrant's newest preview or stable release, into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages whose inputs changed are rebuilt |
 | `docker/repo-updater/` | Container that runs `publish-repo.sh` from the latest `main` every week (`.github/workflows/repo.yml` does the same when Quadrant's release workflow or you start it) |

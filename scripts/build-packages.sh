@@ -20,6 +20,7 @@ rm -f "$localrepo"/*.pkg.tar.zst "$localrepo"/qdrnt-local.*
 
 for pkgdir in "$src_dir"/pkgbuilds/*/; do
     name="$(basename "$pkgdir")"
+    [[ "$name" != soloveyko-gpu ]] || continue # only in [qdrnt], not on the ISO, and slow to build
     echo "==> building $name"
     out="$(build_pkg "$pkgdir" "$name")"
     cp "$out"/*.pkg.tar.zst "$localrepo/"

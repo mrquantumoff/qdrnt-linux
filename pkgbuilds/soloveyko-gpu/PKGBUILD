@@ -1,0 +1,83 @@
+# Soloveyko (word-synced lyrics) for GPUs with Vulkan, for NVIDIA GPUs with CUDA and for the CPU.
+# They install the same files, so only one fits on a system.
+# To update, change pkgver and the checksum (makepkg -g).
+pkgbase=soloveyko-gpu
+pkgname=(soloveyko-gpu soloveyko-cuda soloveyko-cpu)
+pkgver=0.6.0
+pkgrel=1
+arch=(x86_64)
+url="https://github.com/mrquantumoff/soloveyko"
+license=(MIT OFL-1.1)
+_depends=(alsa-lib gcc-libs glibc hicolor-icon-theme libxcb libxkbcommon libxkbcommon-x11 vulkan-icd-loader wayland xdg-desktop-portal)
+makedepends=(alsa-lib cargo fontconfig git libxcb libxkbcommon libxkbcommon-x11 openssl)
+optdepends=('yt-dlp: open songs from Spotify and YouTube links'
+            'ffmpeg: open more audio formats, such as Opus')
+source=("soloveyko::git+$url.git#tag=v$pkgver")
+sha256sums=('c1e801d8b372b03039985a56a3b4397f610eda7050012f483066c92a59492b18')
+
+prepare() {
+    cd soloveyko
+    cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+    cd soloveyko
+    # RUSTFLAGS would replace the flags in .cargo/config.toml that point the app to its libraries.
+    unset RUSTFLAGS
+    export CARGO_TARGET_DIR=target
+    local flavor features
+    for flavor in cpu gpu cuda; do
+        case $flavor in
+            cpu) features=() ;;
+            gpu) features=(--features webgpu) ;;
+            cuda) features=(--features cuda) ;;
+        esac
+        cargo build --release --locked -p soloveyko "${features[@]}"
+        install -D target/release/soloveyko "built/$flavor/soloveyko"
+    done
+    install target/release/libwebgpu_dawn.so built/gpu/
+    install target/release/libonnxruntime_providers_{shared,cuda}.so built/cuda/
+}
+
+_package() {
+    provides=("soloveyko=$pkgver")
+    conflicts=(soloveyko)
+
+    cd soloveyko
+    install -Dm644 packaging/linux/soloveyko.desktop -t "$pkgdir/usr/share/applications"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+    install -Dm644 crates/app/assets/fonts/LICENSE "$pkgdir/usr/share/licenses/$pkgname/Inter-LICENSE"
+
+    local icons="$pkgdir/usr/share/icons/hicolor"
+    install -Dm644 crates/app/icons/icon.svg "$icons/scalable/apps/soloveyko.svg"
+    install -Dm644 crates/app/icons/32x32.png "$icons/32x32/apps/soloveyko.png"
+    install -Dm644 crates/app/icons/128x128.png "$icons/128x128/apps/soloveyko.png"
+    install -Dm644 crates/app/icons/128x128@2x.png "$icons/256x256/apps/soloveyko.png"
+}
+
+package_soloveyko-gpu() {
+    pkgdesc="Word-synced Apple Music lyrics with local AI, on any GPU with Vulkan"
+    depends=("${_depends[@]}")
+    replaces=(soloveyko)
+    _package
+    install -Dm755 built/gpu/soloveyko -t "$pkgdir/usr/bin"
+    install -Dm755 built/gpu/libwebgpu_dawn.so -t "$pkgdir/usr/lib/soloveyko"
+}
+
+package_soloveyko-cuda() {
+    pkgdesc="Word-synced Apple Music lyrics with local AI, on NVIDIA GPUs with CUDA"
+    depends=("${_depends[@]}" cuda cudnn nvidia-utils)
+    _package
+    # ONNX Runtime looks for its CUDA libraries beside the program.
+    install -Dm755 built/cuda/* -t "$pkgdir/usr/lib/soloveyko"
+    install -d "$pkgdir/usr/bin"
+    printf '#!/bin/sh\nexec /usr/lib/soloveyko/soloveyko "$@"\n' > "$pkgdir/usr/bin/soloveyko"
+    chmod 755 "$pkgdir/usr/bin/soloveyko"
+}
+
+package_soloveyko-cpu() {
+    pkgdesc="Word-synced Apple Music lyrics with local AI, on the processor"
+    depends=("${_depends[@]}")
+    _package
+    install -Dm755 built/cpu/soloveyko -t "$pkgdir/usr/bin"
+}

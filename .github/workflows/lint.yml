@@ -27,7 +27,7 @@ jobs:
           bash -n pkgbuilds/qdrnt-mirrorlist/PKGBUILD
           bash -n pkgbuilds/qdrnt-plasma/PKGBUILD
           bash -n pkgbuilds/qdrnt-settings/PKGBUILD
-          bash -n pkgbuilds/soloveyko/PKGBUILD
+          bash -n pkgbuilds/soloveyko-gpu/PKGBUILD
           bash -n repo/quadrant-preview-bin/PKGBUILD.in
 
       - name: ShellCheck scripts
