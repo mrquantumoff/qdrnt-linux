@@ -20,7 +20,7 @@ rm -f "$localrepo"/*.pkg.tar.zst "$localrepo"/qdrnt-local.*
 
 for pkgdir in "$src_dir"/pkgbuilds/*/; do
     name="$(basename "$pkgdir")"
-    case "$name" in nvapp|soloveyko-gpu) continue ;; esac # only in [qdrnt], not on the ISO
+    [[ "$name" == nvapp ]] && continue # only in [qdrnt], not on the ISO
     echo "==> building $name"
     out="$(build_pkg "$pkgdir" "$name")"
     cp "$out"/*.pkg.tar.zst "$localrepo/"

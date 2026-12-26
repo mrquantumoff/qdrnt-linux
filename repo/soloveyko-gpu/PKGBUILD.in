@@ -1,9 +1,9 @@
 # Soloveyko (word-synced lyrics) for GPUs with Vulkan, for NVIDIA GPUs with CUDA and for the CPU.
 # They install the same files, so only one fits on a system.
-# To update, change pkgver and the checksum (makepkg -g).
+# scripts/publish-repo.sh fills in the version of the latest release.
 pkgbase=soloveyko-gpu
 pkgname=(soloveyko-gpu soloveyko-cuda soloveyko-cpu)
-pkgver=0.6.0
+pkgver=@PKGVER@
 pkgrel=1
 arch=(x86_64)
 url="https://github.com/mrquantumoff/soloveyko"
@@ -13,7 +13,7 @@ makedepends=(alsa-lib cargo fontconfig git libxcb libxkbcommon libxkbcommon-x11 
 optdepends=('yt-dlp: open songs from Spotify and YouTube links'
             'ffmpeg: open more audio formats, such as Opus')
 source=("soloveyko::git+$url.git#tag=v$pkgver")
-sha256sums=('c1e801d8b372b03039985a56a3b4397f610eda7050012f483066c92a59492b18')
+sha256sums=('SKIP')
 
 prepare() {
     cd soloveyko

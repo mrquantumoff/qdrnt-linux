@@ -17,6 +17,7 @@
 #
 # quadrant-preview-bin follows Quadrant's GitHub releases like the app's Preview
 # channel: the newest preview, or the stable release once that is as new.
+# soloveyko-gpu follows Soloveyko's latest stable release.
 #
 # Run as root on an Arch/CachyOS host with base-devel, git, gnupg and rclone.
 #
@@ -180,14 +181,32 @@ render_quadrant_preview() {
     sed -e "s|@TAG@|$tag|" -e "s|@PKGVER@|${pkgver/-/}|" -e "s|@SHA256@|$sha|" \
         "$src_dir/repo/quadrant-preview-bin/PKGBUILD.in" > "$1/PKGBUILD"
 }
+
+# render_soloveyko <dir>: writes soloveyko-gpu's PKGBUILD for the latest release.
+render_soloveyko() {
+    local tag auth=()
+    command -v jq >/dev/null || pacman -S --noconfirm --needed jq >&2 || return 1
+    [[ -z "${GITHUB_TOKEN:-}" ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+    tag="$(curl --fail --silent --show-error --retry 3 "${auth[@]}" \
+        "https://api.github.com/repos/mrquantumoff/soloveyko/releases/latest" | jq -r .tag_name)" || return 1
+    [[ "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]] || return 1
+    mkdir -p "$1"
+    sed "s|@PKGVER@|${tag#v}|" "$src_dir/repo/soloveyko-gpu/PKGBUILD.in" > "$1/PKGBUILD"
+}
+
 failed=()
-wanted[quadrant-preview-bin]=1
-if render_quadrant_preview "$build_workdir/release-src/quadrant-preview-bin"; then
-    sources+=("$build_workdir/release-src/quadrant-preview-bin")
-else
-    echo "::warning::finding Quadrant's newest release failed, keeping the published version"
-    failed+=(quadrant-preview-bin)
-fi
+while read -r name render; do
+    wanted[$name]=1
+    if "$render" "$build_workdir/release-src/$name"; then
+        sources+=("$build_workdir/release-src/$name")
+    else
+        echo "::warning::finding the newest release for $name failed, keeping the published version"
+        failed+=("$name")
+    fi
+done <<'EOF'
+quadrant-preview-bin render_quadrant_preview
+soloveyko-gpu render_soloveyko
+EOF
 
 pending=()
 declare -A prints=()

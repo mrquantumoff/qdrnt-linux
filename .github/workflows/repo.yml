@@ -10,8 +10,9 @@ name: Publish [qdrnt] repo
 # public one, limits the upload size and breaks some signed requests.
 # Variable (optional): S3_BUCKET.
 # Quadrant's release workflow starts this after each release, so the repo gets
-# quadrant-bin and quadrant-preview-bin. docker/repo-updater also updates
-# everything every week; the two wait for each other.
+# quadrant-bin and quadrant-preview-bin. Soloveyko's does the same after a stable
+# release. docker/repo-updater also updates everything every week; the two wait
+# for each other.
 
 on:
   workflow_dispatch:
