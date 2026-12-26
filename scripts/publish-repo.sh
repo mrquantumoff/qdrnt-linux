@@ -40,7 +40,11 @@ bucket="${QDRNT_S3_BUCKET:-qdrnt-repo}"
 
 # rclone remote "s3", configured from the environment (no config file).
 # For an endpoint behind Cloudflare: it rewrites Accept-Encoding, which breaks a
-# signature that covers it, and rejects request bodies over 100 MB.
+# signature that covers it, and rejects request bodies over 100 MB. It also turns
+# HEAD into GET for .zst and .gz files, so rclone's check after an upload gets a
+# 403. The retry then compares the listed MD5 instead, which multipart uploads
+# don't have: they would never succeed, so everything goes up in one request.
+max_mib=95
 export RCLONE_CONFIG_S3_TYPE=s3 \
     RCLONE_CONFIG_S3_PROVIDER=Other \
     RCLONE_CONFIG_S3_ENDPOINT="$QDRNT_S3_ENDPOINT" \
@@ -48,8 +52,8 @@ export RCLONE_CONFIG_S3_TYPE=s3 \
     RCLONE_CONFIG_S3_SECRET_ACCESS_KEY="$QDRNT_S3_SECRET_KEY" \
     RCLONE_CONFIG_S3_FORCE_PATH_STYLE=true \
     RCLONE_CONFIG_S3_SIGN_ACCEPT_ENCODING=false \
-    RCLONE_CONFIG_S3_UPLOAD_CUTOFF=50M \
-    RCLONE_CONFIG_S3_CHUNK_SIZE=50M
+    RCLONE_CONFIG_S3_UPLOAD_CUTOFF="${max_mib}M" \
+    RCLONE_STATS=1m RCLONE_STATS_ONE_LINE=true RCLONE_STATS_LOG_LEVEL=NOTICE
 remote="s3:${bucket}/x86_64"
 
 if [[ -n "${QDRNT_GPG_KEY:-}" ]]; then
@@ -249,6 +253,11 @@ for dir in "${pending[@]}"; do
     read -ra extra <<<"${extra_deps[$name]:-}"
     if ! out="$(build_pkg "$dir" "$name" "${extra[@]}")"; then
         echo "::warning::building $name failed, keeping the published version"
+        failed+=("$name")
+        continue
+    fi
+    if [[ -n "$(find "$out" -name '*.pkg.tar.zst' -size "+${max_mib}M")" ]]; then
+        echo "::warning::$name is over ${max_mib} MiB, too big to upload, keeping the published version"
         failed+=("$name")
         continue
     fi
