@@ -3,8 +3,8 @@
 #   gpg --armor --export-secret-keys <fingerprint> > signing-key.asc
 #   chmod 600 .env signing-key.asc
 #   docker compose up -d --build
-# Update right now:  docker compose exec repo-updater update-loop --once
-# Remove old image versions after each update, in the host's crontab (crontab -e):
+# Update right now, then remove old image versions:  ./update-now.sh
+# Remove them after each weekly update too, in the host's crontab (crontab -e):
 #   5 5 * * 1 $HOME/qdrnt-repo-updater/prune-images.sh >> $HOME/logs/qdrnt-prune-images.log 2>&1
 services:
   repo-updater:
