@@ -155,6 +155,9 @@ It sets up, for the packages that are installed:
   Chromium, Electron and other apps with a FreeType of their own don't use it. To turn it off, run
   `sudo mkdir -p /etc/environment.d && sudo ln -s /dev/null /etc/environment.d/10-qdrnt-freetype.conf`
   and log in again.
+- **Apple's font names:** apps and websites that ask for Menlo, Monaco or SF Mono get
+  FiraCode Nerd, those that ask for `-apple-system` get Inter, and Helvetica Neue
+  becomes Nimbus Sans. The real fonts are used when they are installed.
 - **Everything else:** the zsh config, Zen as the default browser, the MangoHud
   config for new users, `~/.cargo/bin` on `PATH`, and virt-manager's system
   connection.
