@@ -17,6 +17,7 @@
 #
 # AUR packages come from VAUR (https://github.com/bflycomputer/vaur), which only
 # serves recipes that passed a malware review. There is no fallback to the AUR.
+# If one can't be cloned, the rest is still published, but the run fails.
 #
 # quadrant-preview-bin follows Quadrant's GitHub releases like the app's Preview
 # channel: the newest preview, or the stable release once that is as new.
@@ -144,6 +145,7 @@ fingerprint() {
     sha256sum <<<"$inputs" | cut -d' ' -f1
 }
 
+failed=()
 sources=()
 declare -A extra_deps=() wanted=()
 for pkgdir in "$src_dir"/pkgbuilds/*/; do
@@ -159,7 +161,9 @@ while read -r base extra; do
         sources+=("$dir")
         extra_deps[$base]="$extra"
     else
-        echo "::warning::cloning $base from VAUR failed, keeping the published version"
+        # Fails the run: VAUR stops serving a package that it no longer finds safe.
+        echo "::error::cloning $base from VAUR failed, keeping the published version. If VAUR dropped it, look for the reason at https://vaur.butterfly.so/packages"
+        failed+=("$base")
     fi
 done < "$src_dir/repo/aur-packages"
 
@@ -198,7 +202,6 @@ render_soloveyko() {
     sed "s|@PKGVER@|${tag#v}|" "$src_dir/repo/soloveyko-gpu/PKGBUILD.in" > "$1/PKGBUILD"
 }
 
-failed=()
 while read -r name render; do
     wanted[$name]=1
     if "$render" "$build_workdir/release-src/$name"; then
@@ -315,6 +318,6 @@ else
 fi
 
 if ((${#failed[@]})); then
-    echo "failed to build: ${failed[*]}" >&2
+    echo "failed to update: ${failed[*]}" >&2
     exit 1
 fi
