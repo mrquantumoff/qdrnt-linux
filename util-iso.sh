@@ -172,23 +172,22 @@ run_build() {
     [ -f "${_localrepo}/qdrnt-local.db.tar.gz" ] || die "Missing ${_localrepo}/qdrnt-local.db.tar.gz - run scripts/build-packages.sh first"
     sed -i "s|@QDRNT_LOCALREPO@|${_localrepo}|" ${work_dir}/archiso/pacman.conf
 
-    # Carry the settings, FreeType and Plasma theme packages on the ISO: the installer
+    # Carry the settings, FreeType, Plasma theme and KWin effect packages on the ISO: the installer
     # uses them when the [qdrnt] repo is unreachable.
     local _pkg
-    for _pkg in qdrnt-settings qdrnt-freetype qdrnt-plasma; do
+    for _pkg in qdrnt-settings qdrnt-freetype qdrnt-plasma kwin-effects-qdrnt; do
         install -Dm644 "${_localrepo}"/${_pkg}-[0-9]*.pkg.tar.zst \
             ${work_dir}/archiso/airootfs/etc/calamares/scripts/${_pkg}.pkg.tar.zst || die "${_pkg} is missing from ${_localrepo}"
     done
 
-    # The KWin effects of the live desktop. build-packages.sh leaves out one that
-    # does not build for the current KWin: the live session then uses KWin's own.
-    for _pkg in kwin-effects-better-blur-dx kwin-effects-qdrnt; do
-        if compgen -G "${_localrepo}/${_pkg}-[0-9]*.pkg.tar.zst" >/dev/null; then
-            echo "${_pkg}" >> ${work_dir}/archiso/packages.x86_64
-        else
-            warning "%s is not on this ISO" "${_pkg}"
-        fi
-    done
+    # The blur of the live desktop. build-packages.sh leaves it out when it does not
+    # build for the current KWin: the live session then uses KWin's own.
+    _pkg=kwin-effects-better-blur-dx
+    if compgen -G "${_localrepo}/${_pkg}-[0-9]*.pkg.tar.zst" >/dev/null; then
+        echo "${_pkg}" >> ${work_dir}/archiso/packages.x86_64
+    else
+        warning "%s is not on this ISO" "${_pkg}"
+    fi
 
     msg "Start [Build ISO]"
 

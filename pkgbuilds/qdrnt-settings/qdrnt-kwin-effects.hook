@@ -3,12 +3,12 @@ Operation = Upgrade
 Type = Package
 Target = kwin
 
-# It ships the source of kwin-effects-qdrnt.
+# The repo can be behind KWin, or ahead of it.
 [Trigger]
 Operation = Install
 Operation = Upgrade
 Type = Package
-Target = qdrnt-plasma
+Target = kwin-effects-qdrnt
 
 [Action]
 Description = Rebuilding KWin effects in the background...

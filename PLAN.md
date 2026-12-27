@@ -29,10 +29,10 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   installed system: `qdrnt-settings` (its pacman hook runs while the ISO is built)
   and `qdrnt-plasma`. `liveuser` is logged in automatically by the Plasma Login
   Manager (`etc/plasmalogin.conf.d/autologin.conf`).
-- **KWin effects:** `build-packages.sh` builds `kwin-effects-qdrnt` and
-  `kwin-effects-better-blur-dx` for the current KWin, and `util-iso.sh` adds the ones
-  that built to the package list. Without them KWin's own blur and animations are
-  used. `qdrnt-kwin-effects.service`, which rebuilds them, is masked.
+- **KWin effects:** `kwin-effects-qdrnt` comes with `qdrnt-plasma`, which depends on it.
+  `build-packages.sh` also builds `kwin-effects-better-blur-dx` for the current KWin,
+  and `util-iso.sh` adds it to the package list if that worked. Without it KWin's own
+  blur is used. `qdrnt-kwin-effects.service`, which rebuilds them, is masked.
 - **Plasma live tweaks** (`etc/skel/.config/`): no screen lock, screen-off, suspend,
   wallet or file indexing, and KWin takes the keyboard layout from locale1, which
   Calamares sets. The files in `var/lib/qdrnt/done/` tell `qdrnt-settings` to leave
@@ -123,9 +123,10 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   the effect's plugin metadata with the installed one, and rebuilds the effect
   with `/usr/lib/qdrnt/aur-install`. A build that fails is not tried again until
   KWin or the VAUR package changes. `kwin-effects-qdrnt`, the effects of qdrnt
-  Glass, is built from `/usr/share/qdrnt/kwin-effects` in `qdrnt-plasma`; its
-  version names the theme's and KWin's, and a change of either rebuilds it. It is
-  installed with the theme once, and stays away when removed. KWin's own effects
+  Glass, is a package of `[qdrnt]` that `qdrnt-plasma` depends on. It has the
+  theme's version, and KWin's in its `pkgrel`: the repo publishes it again for each
+  KWin. Only while the repo has none for the installed KWin is it built here, from
+  `/usr/share/qdrnt/kwin-effects` in `qdrnt-plasma`. KWin's own effects
   are never turned off for it in `kwinrc`: `qdrnt_motion` and `qdrnt_veil` unload
   them while they run, so they are back whenever ours do not load. `blurEnabled`
   is only `false` while Better Blur is built for the installed KWin. `qdrnt-plasma`
@@ -160,12 +161,12 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   `gearshift-git`, `spicetify-cli` (and installs Spicetify Marketplace plus the
   latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's
   Flatpak Spotify), `waywallen-display`. When `kwin` is
-  installed it installs `qdrnt-plasma` from `[qdrnt]`, or else the copy on the ISO, and always
-  builds `kwin-effects-better-blur-dx` and `kwin-effects-qdrnt`. Only without the theme it also builds
+  installed it installs `qdrnt-plasma` and `kwin-effects-qdrnt` from `[qdrnt]`, or else the copies on the ISO, and always
+  builds `kwin-effects-better-blur-dx`. Only without the theme it also builds
   `kwin-effect-rounded-corners-git` in the target as a temporary `qdrnt-aur` user. Make
   dependencies it installs are removed again. Split packages are picked by
   desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`. It also installs
-  `org.waywallen.waywallen` from Flathub. Only the theme is carried on the ISO.
+  `org.waywallen.waywallen` from Flathub. Only the theme and its effects are carried on the ISO.
 - **KDE defaults:** `kde.sh` in `qdrnt-settings` runs when `plasma-workspace` is
   installed. It writes the `org.qdrnt.desktop`
   look-and-feel package to `/usr/local/share/plasma/look-and-feel/` and sets it

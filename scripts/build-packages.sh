@@ -26,24 +26,17 @@ for pkgdir in "$src_dir"/pkgbuilds/*/; do
     cp "$out"/*.pkg.tar.zst "$localrepo/"
 done
 
-# The KWin effects of the live desktop. They only load in the KWin they were built
-# for, and Better Blur often needs a few days to catch up with a new one, so the ISO
-# does without an effect that does not build.
-effects="$build_workdir/kwin-effects"
-mkdir "$effects"
-bsdtar -xf "$localrepo"/qdrnt-plasma-[0-9]*.pkg.tar.zst -C "$effects" --strip-components=3 usr/share/qdrnt/kwin-effects
-mv "$effects/kwin-effects" "$effects/kwin-effects-qdrnt"
-git clone --quiet https://vaur.butterfly.so/kwin-effects-better-blur-dx.git "$effects/kwin-effects-better-blur-dx" || true
-# kwin-effects-qdrnt has KWin's version in its own, read from the headers.
-pacman -S --noconfirm --needed --asdeps kwin
-for name in kwin-effects-qdrnt kwin-effects-better-blur-dx; do
-    echo "==> building $name"
-    if out="$(build_pkg "$effects/$name" "$name")"; then
-        cp "$out"/*.pkg.tar.zst "$localrepo/"
-    else
-        echo "::warning::$name did not build, the live desktop goes without it"
-    fi
-done
+# Better Blur for the live desktop. It only loads in the KWin it was built for, and
+# often needs a few days to catch up with a new one, so the ISO does without it when
+# it does not build.
+name=kwin-effects-better-blur-dx
+echo "==> building $name"
+if git clone --quiet "https://vaur.butterfly.so/$name.git" "$build_workdir/aur-src/$name" \
+    && out="$(build_pkg "$build_workdir/aur-src/$name" "$name")"; then
+    cp "$out"/*.pkg.tar.zst "$localrepo/"
+else
+    echo "::warning::$name did not build, the live desktop goes without it"
+fi
 
 repo-add "$localrepo/qdrnt-local.db.tar.gz" "$localrepo"/*.pkg.tar.zst
 echo "==> local repo ready: $localrepo"

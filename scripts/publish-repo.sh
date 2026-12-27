@@ -11,9 +11,9 @@
 #
 # Only packages whose inputs changed since their last build are looked at: the
 # bucket's qdrnt.built holds a fingerprint per package (packaging files, plus
-# the calamares submodule or the upstream commit of git sources, and the Qt
-# version for qdrnt-plasma). Of those, only the ones whose version is not
-# published yet are built, so a change needs a new pkgver or pkgrel to get out.
+# the calamares submodule or the upstream commit of git sources, the Qt version
+# for qdrnt-plasma, and KWin's for its effects). Of those, only the ones whose
+# version is not published yet are built, so a change needs a new pkgver or pkgrel to get out.
 # Set QDRNT_REBUILD=1 to build everything. A run waits for one that is already
 # publishing, on this machine or another (qdrnt.lock in the bucket).
 #
@@ -107,22 +107,25 @@ fi
 
 hash_tree() { (cd "$1" && find . -name .git -prune -o -type f -print0 | sort -z | xargs -0 sha256sum); }
 
+# These are built again for each version of another package, which is in their pkgrel.
+declare -A built_for=([qdrnt-plasma]=qt6-base [kwin-effects-qdrnt]=kwin)
+
 # fingerprint <dir> <name>: hash of everything that decides what a build produces.
 # Fails if an upstream git repo can't be reached.
 fingerprint() {
-    local dir="$1" name="$2" inputs src url ref head qt
+    local dir="$1" name="$2" inputs src url ref head version
     inputs="$(hash_tree "$dir")" || return 1
     inputs+="${extra_deps[$name]:-}"
     case "$name" in # built from a submodule
         qdrnt-calamares) inputs+="$(hash_tree "$src_dir/calamares")" || return 1 ;;
-        qdrnt-plasma)
-            inputs+="$(hash_tree "$src_dir/qdrnt-plasma")" || return 1
-            # Built again for each Qt, see its PKGBUILD.
-            qt="$(LC_ALL=C pacman -Si qt6-base | sed -n 's/^Version *: \(.*\)-.*/\1/p;T;q')"
-            [[ -n "$qt" ]] || return 1
-            inputs+="$qt"
-            ;;
+        qdrnt-plasma) inputs+="$(hash_tree "$src_dir/qdrnt-plasma")" || return 1 ;;
+        kwin-effects-qdrnt) inputs+="$(hash_tree "$src_dir/qdrnt-plasma/kwin")" || return 1 ;;
     esac
+    if [[ -n "${built_for[$name]:-}" ]]; then
+        version="$(LC_ALL=C pacman -Si "${built_for[$name]}" | sed -n 's/^Version *: \(.*\)-.*/\1/p;T;q')"
+        [[ -n "$version" ]] || return 1
+        inputs+="$version"
+    fi
     if [[ -f "$dir/.SRCINFO" ]]; then
         while read -r src; do
             url="${src%%[#?]*}" ref=HEAD
@@ -149,11 +152,11 @@ fi
 # version_published <dir> <name>: whether every package of the version in <dir>
 # is published. Fails if that can't be told without building.
 version_published() {
-    local files file
+    local files file dep="${built_for[$2]:-}"
     [[ -n "$published" ]] || return 1
-    # Its pkgrel comes from the installed Qt.
-    if [[ "$2" == qdrnt-plasma ]] && ! pacman -Q qt6-base &>/dev/null; then
-        pacman -S --noconfirm --needed --asdeps qt6-base >&2 || return 1
+    # The pkgrel comes from the installed version.
+    if [[ -n "$dep" ]] && ! pacman -Q "$dep" &>/dev/null; then
+        pacman -S --noconfirm --needed --asdeps "$dep" >&2 || return 1
     fi
     files="$(pkg_files "$1" "$2")" || return 1
     while read -r file; do

@@ -120,8 +120,8 @@ Post-install setup (`qdrnt-setup`):
   `waywallen-display` from the `[qdrnt]` repo, so pacman keeps them updated;
   if the repo is unavailable they are built from [VAUR](https://github.com/bflycomputer/vaur), the malware-reviewed copy of the AUR, during the install (`audioclock`, qdrnt's own app, from the AUR). The waywallen plugin matches the
   desktop: `plasma-wallpaper-waywallen` on KDE, the layer-shell display on
-  COSMIC. On KDE it also installs the `qdrnt-plasma` theme and
-  builds the `kwin-effects-better-blur-dx` and `kwin-effects-qdrnt` KWin effects. The waywallen daemon comes
+  COSMIC. On KDE it also installs the `qdrnt-plasma` theme with its
+  `kwin-effects-qdrnt` KWin effects, and builds `kwin-effects-better-blur-dx`. The waywallen daemon comes
   from Flathub. A failed build is skipped.
 - **System defaults (`qdrnt-settings`):** see below.
 - **Firewall:** KDE Connect ports are opened by CachyOS's standard ufw step.
@@ -161,10 +161,10 @@ It sets up, for the packages that are installed:
   weekly cleanup of the package cache. Each is turned on once, so it stays off
   if you disable it. A failing drive shows up in `journalctl -u smartd`.
 - **KWin effects after updates:** KWin only loads effects built for its exact
-  version, so `qdrnt-kwin-effects.service` rebuilds Better Blur (from VAUR)
-  and the effects of qdrnt Glass (`kwin-effects-qdrnt`, from the source in
-  `qdrnt-plasma`) in the background after each KWin update, and the latter after
-  each update of the theme. Log out and in once to load them. Until they are
+  version. `[qdrnt]` has those of qdrnt Glass (`kwin-effects-qdrnt`) for each KWin
+  within a day. After each KWin update, `qdrnt-kwin-effects.service` rebuilds
+  Better Blur (from VAUR) in the background, and `kwin-effects-qdrnt` too if the
+  repo is behind. Log out and in once to load them. Until they are
   rebuilt, KWin's own blur and animations stand in. To turn the rebuilds off, run
   `sudo systemctl mask qdrnt-kwin-effects.service`.
 

@@ -1,18 +1,17 @@
 #!/bin/bash
 # Rebuild the KWin effects that were built for another KWin version. KWin only
 # loads effects made for exactly its own version, so each KWin update turns them
-# off. Runs from qdrnt-kwin-effects.service, after KWin and qdrnt-plasma updates
-# and at boot.
+# off. Runs from qdrnt-kwin-effects.service, after updates of KWin and of
+# kwin-effects-qdrnt, and at boot.
 set -u
 
 # shellcheck source=pkgbuilds/qdrnt-settings/kwin.sh
 source "$(dirname "$(realpath "$0")")/kwin.sh"
 failed="$root/var/lib/qdrnt/kwin-effects.failed"
-# The effects of the qdrnt Glass theme. qdrnt-plasma ships their source, and they
-# are installed along with it, once: they stay away when removed.
+# The effects of the qdrnt Glass theme come from the [qdrnt] repo. They are only built
+# here while the repo has none for this KWin, from the source in qdrnt-plasma.
 glass="kwin-effects-qdrnt"
 glass_src="$root/usr/share/qdrnt/kwin-effects"
-glass_done="$root/var/lib/qdrnt/done/$glass"
 
 log() { echo "[kwin-effects] $*"; }
 
@@ -28,31 +27,18 @@ kwin="$(kwin_version)"
 
 has_pkg() { pacman -Qq "$1" &>/dev/null; }
 
-# The version a build would have now. It names the source's version and KWin's.
-glass_version() { bash -c 'source "$1" && echo "$pkgver-$pkgrel"' _ "$glass_src/PKGBUILD"; }
-
-current() {
-    if [[ "$1" == "$glass" ]]; then
-        [[ "$(pacman -Q "$1" 2>/dev/null)" == "$1 $(glass_version)" ]]
-    else
-        [[ "$(effect_kwin "$1")" == "$kwin" ]]
-    fi
-}
+current() { [[ "$(effect_kwin "$1")" == "$kwin" ]]; }
 
 rc=0
 for pkg in kwin-effects-better-blur-dx kwin-effect-rounded-corners-git "$glass"; do
-    if [[ "$pkg" == "$glass" ]]; then
-        [[ -d "$glass_src" ]] || continue
-        has_pkg "$pkg" || [[ ! -e "$glass_done" ]] || continue
-    else
-        has_pkg "$pkg" || continue
-    fi
+    has_pkg "$pkg" || continue
     current "$pkg" && continue
 
     # Don't repeat a failed build on every boot: wait for a new source or KWin.
     if [[ "$pkg" == "$glass" ]]; then
+        [[ -d "$glass_src" ]] || continue
         base="$glass_src"
-        source_id="$(glass_version)"
+        source_id="$(sed -n 's/^pkgver=\([^ ]*\).*/\1/p' "$glass_src/PKGBUILD")"
     else
         base="$pkg"
         source_id="$(git ls-remote "https://vaur.butterfly.so/${pkg}.git" HEAD | cut -f1)"
@@ -77,5 +63,4 @@ for pkg in kwin-effects-better-blur-dx kwin-effect-rounded-corners-git "$glass";
     fi
 done
 
-if [[ ! -e "$glass_done" ]] && has_pkg "$glass"; then install -D /dev/null "$glass_done"; fi
 exit "$rc"
