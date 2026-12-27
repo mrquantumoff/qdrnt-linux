@@ -98,16 +98,37 @@ INI
     } | managed /etc/xdg/kdeglobals
 
     # --- kwinrc: effects, borders, Meta opens KRunner ---
-    local plugins=() blur=() corners=()
+    # Window corners: qdrnt Glass uses 22 px. The effect cuts the same corner, and draws the
+    # same rim, on windows without our decoration (Zed, browsers, Electron).
+    local plugins=() blur=() corners=() radius=16
+    if $glass; then radius=22; fi
     if has_pkg kwin-effects-better-blur-dx; then
         plugins+=("better_blur_dxEnabled=true" "blurEnabled=false")
         blur=("[Effect-better-blur-dx]" "BlurDecorations=true" "BlurDocks=true" "BlurMenus=true"
               "BlurStrength=9" "Saturation=215" "Contrast=128" "Brightness=96" "ForceContrastParams=true"
               "RefractionStrength=0"
-              "CornerRadius=16" "NoiseStrength=0" 'WindowClasses=zen\nkwi\nkonsole\ncider')
+              "CornerRadius=$radius" "NoiseStrength=0"
+              # Zed: its own blur region is off by the width of its shadow
+              'WindowClasses=zen\nkwi\nkonsole\ncider\ndev.zed.Zed')
     fi
-    if ! $glass && has_pkg kwin-effect-rounded-corners-git; then
+    if has_pkg kwin-effect-rounded-corners-git; then
         plugins+=("kwin4_effect_shapecornersEnabled=true")
+    fi
+    if $glass && has_pkg kwin-effect-rounded-corners-git; then
+        # A rim lit from above, and a faint dark line around it
+        corners=("[Round-Corners]" "Size=22" "InactiveCornerRadius=22" "UseSquircleShape=false"
+                 "OutlineThickness=1" "InactiveOutlineThickness=1" "ActiveOutlineUsePalette=false"
+                 "InactiveOutlineUsePalette=false" "ActiveOutlineUseCustom=true"
+                 "InactiveOutlineUseCustom=true" "OutlineColor=255,255,255"
+                 "InactiveOutlineColor=255,255,255" "ActiveOutlineAlpha=165" "InactiveOutlineAlpha=125"
+                 "OutlineIsGradient=true" "InactiveOutlineIsGradient=true" "OutlineColor2=62,68,74"
+                 "InactiveOutlineColor2=46,51,56" "OutlineGradientAngle=90"
+                 "InactiveOutlineGradientAngle=90" "SecondOutlineThickness=0"
+                 "InactiveSecondOutlineThickness=0" "OuterOutlineThickness=1"
+                 "InactiveOuterOutlineThickness=1" "OuterOutlineColor=0,0,0"
+                 "InactiveOuterOutlineColor=0,0,0" "ActiveOuterOutlineAlpha=90"
+                 "InactiveOuterOutlineAlpha=60")
+    elif has_pkg kwin-effect-rounded-corners-git; then
         corners=("[Round-Corners]" "ActiveOutlinePalette=0" "ActiveOutlineUseCustom=false"
                  "ActiveOutlineUsePalette=true" "ActiveSecondOutlinePalette=4" "InactiveCornerRadius=16"
                  "InactiveOutlineThickness=0" "InactiveSecondOutlineThickness=0" "OutlineThickness=0"
