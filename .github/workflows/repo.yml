@@ -61,6 +61,25 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
+      # Right after joining, the server's tailnet name sometimes doesn't resolve yet.
+      - name: Wait for the S3 server
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          for ((try = 1; try <= 24; try++)); do
+            # Any HTTP answer will do, even "access denied".
+            if curl --silent --output /dev/null --max-time 10 "$S3_ENDPOINT"; then
+              echo "reachable after $try tries"
+              exit 0
+            fi
+            sudo resolvectl flush-caches || true
+            sleep 5
+          done
+          echo "::error::the S3 server is not reachable over the tailnet"
+          tailscale status || true
+          exit 1
+        env:
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+
       - name: Build and publish
         if: steps.check.outputs.ok == 'true'
         run: |
