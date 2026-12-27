@@ -1,3 +1,6 @@
+# Not in use: .github/workflows/repo.yml runs the weekly update. This is for running
+# it on your own server instead.
+#
 # Setup, in this directory:
 #   cp .env.example .env    and fill in the S3 keys
 #   gpg --armor --export-secret-keys <fingerprint> > signing-key.asc
