@@ -152,6 +152,13 @@ INI
         if has_pkg kwin-effect-rounded-corners-git; then echo "RoundedCorners=false"; fi
     } | managed /etc/xdg/breezerc
 
+    # --- qdrntrc: the effect draws the outline of qdrnt Glass's windows as well ---
+    if $glass && has_pkg kwin-effect-rounded-corners-git; then
+        printf '%s\n' "[Common]" "OutlineEnabled=false" | managed /etc/xdg/qdrntrc
+    else
+        unmanaged /etc/xdg/qdrntrc
+    fi
+
     # --- Konsole: a default profile with qdrnt Glass's colours ---
     local profile=/usr/local/share/konsole/qdrnt.profile
     if has_pkg konsole && [[ -f /usr/share/konsole/QdrntGlass.colorscheme ]]; then

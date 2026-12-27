@@ -31,3 +31,16 @@ built_for=6.8.5
 expect_plugins "swaps the blur" "better_blur_dx=true blur=false"
 built_for=6.8.4
 expect_plugins "keeps KWin's blur until the other is rebuilt" "better_blur_dx=true"
+
+# qdrnt Glass's own outline only where the effect does not draw one
+expect_outline() { # expect_outline <what> <contents of qdrntrc>
+    kde_defaults 2>/dev/null
+    local actual
+    actual="$(cat "$tmp/etc/xdg/qdrntrc" 2>/dev/null | paste -sd' ')"
+    [[ "$2" == "$actual" ]] || { echo "FAIL $1: wanted '$2', got '$actual'" >&2; exit 1; }
+    echo "ok   $1"
+}
+packages=(qdrnt-plasma kwin-effect-rounded-corners-git)
+expect_outline "leaves the outline to the effect" "[Common] OutlineEnabled=false"
+packages=(qdrnt-plasma)
+expect_outline "draws the outline without the effect" ""
