@@ -9,11 +9,12 @@
 # A package that fails to build keeps its previous version. One that is no longer
 # in pkgbuilds/ or repo/aur-packages is dropped from the repo.
 #
-# Only packages whose inputs changed since their last build are built: the
+# Only packages whose inputs changed since their last build are looked at: the
 # bucket's qdrnt.built holds a fingerprint per package (packaging files, plus
 # the calamares submodule or the upstream commit of git sources, and the Qt
-# version for qdrnt-plasma). Set
-# QDRNT_REBUILD=1 to build everything. A run waits for one that is already
+# version for qdrnt-plasma). Of those, only the ones whose version is not
+# published yet are built, so a change needs a new pkgver or pkgrel to get out.
+# Set QDRNT_REBUILD=1 to build everything. A run waits for one that is already
 # publishing, on this machine or another (qdrnt.lock in the bucket).
 #
 # AUR packages come from VAUR (https://github.com/bflycomputer/vaur), which only
@@ -153,6 +154,30 @@ fingerprint() {
     sha256sum <<<"$inputs" | cut -d' ' -f1
 }
 
+# The package files that are published: listed in the database, and really there
+# (an interrupted push leaves files that the database doesn't list).
+published=""
+if [[ -z "${QDRNT_REBUILD:-}" ]] && grep -qxF "$repo_name.db.tar.gz" <<<"$listing"; then
+    rclone cat "$remote/$repo_name.db.tar.gz" > "$build_workdir/published.db"
+    published="$(bsdtar -xOf "$build_workdir/published.db" '*/desc' \
+        | awk '/^%FILENAME%$/ { getline; print }' | grep -xF -f <(echo "$listing") || true)"
+fi
+
+# version_published <dir> <name>: whether every package of the version in <dir>
+# is published. Fails if that can't be told without building.
+version_published() {
+    local files file
+    [[ -n "$published" ]] || return 1
+    # Its pkgrel comes from the installed Qt.
+    if [[ "$2" == qdrnt-plasma ]] && ! pacman -Q qt6-base &>/dev/null; then
+        pacman -S --noconfirm --needed --asdeps qt6-base >&2 || return 1
+    fi
+    files="$(pkg_files "$1" "$2")" || return 1
+    while read -r file; do
+        grep -qxF "$file" <<<"$published" || return 1
+    done <<<"$files"
+}
+
 failed=()
 sources=()
 declare -A extra_deps=() wanted=()
@@ -226,6 +251,7 @@ soloveyko-gpu render_soloveyko
 EOF
 
 pending=()
+state_changed=0
 declare -A prints=()
 for dir in "${sources[@]}"; do
     name="$(basename "$dir")"
@@ -234,6 +260,10 @@ for dir in "${sources[@]}"; do
         failed+=("$name")
     elif [[ "${prints[$name]}" == "${built[$name]:-}" ]]; then
         echo "    $name is up to date"
+    elif version_published "$dir" "$name"; then
+        echo "    $name changed, but its version is already published"
+        built[$name]="${prints[$name]}"
+        state_changed=1
     else
         pending+=("$dir")
     fi
@@ -264,7 +294,6 @@ fi
 
 added=()
 removed=()
-state_changed=0
 if ((${#retired[@]})); then
     # A split package's names all carry the same %BASE%.
     while read -r file name base; do
