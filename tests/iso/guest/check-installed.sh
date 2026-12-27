@@ -31,6 +31,7 @@ zsh_theme() {
 no_installer_left() { [[ ! -e /etc/calamares ]] && ! id qdrnt-aur && ! id liveuser; }
 repo_signed() { pacman -Sy --noconfirm && pacman -Sw --noconfirm --cachedir /tmp seuil-git; }
 snapshots() { snapper list | grep -q '[0-9]'; }
+freetype_in_use() { ldd /usr/lib/libfontconfig.so.1 | grep -q 'libfreetype.so.6 => /usr/lib/glibc-hwcaps/'; }
 defaults_applied() { grep -q ' /etc/profile.d/qdrnt-cargo.sh$' /var/lib/qdrnt/files; }
 
 # Failed units only count once the boot is over.
@@ -47,6 +48,7 @@ check "[qdrnt] uses qdrnt-mirrorlist" grep -qx "Include = /etc/pacman.d/qdrnt-mi
 check "snapper has snapshots" snapshots
 check "qdrnt-settings is installed" has_pkg qdrnt-settings
 check "qdrnt-settings applied its defaults" defaults_applied
+check "qdrnt's FreeType is in use" freetype_in_use
 for unit in btrfs-scrub@-.timer smartd.service paccache.timer snapper-timeline.timer apparmor.service; do
     check "$unit is enabled" enabled "$unit"
 done

@@ -14,6 +14,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 | `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (tracks CachyOS `cachyos`) |
 | `qdrnt-plasma/` | Submodule: [mrquantumoff/qdrnt-plasma](https://github.com/mrquantumoff/qdrnt-plasma), branch `main`, the qdrnt Glass Plasma theme, the default look of KDE installs. Packaged by `pkgbuilds/qdrnt-plasma/` for `[qdrnt]` and carried on the ISO as a package file |
 | `pkgbuilds/qdrnt-calamares/` | Builds the installer package from the submodule's working tree |
+| `pkgbuilds/qdrnt-freetype/` | FreeType with [clearstem](https://github.com/aurora-silicon/clearstem)'s stem darkening, a dependency of `qdrnt-settings`. Also carried on the ISO as a package file |
 | `pkgbuilds/nvapp/` | [nvapp](https://github.com/raritytiks/nvapp), settings for NVIDIA graphics cards, built from its release tag for `[qdrnt]`. Not on the ISO, so `build-packages.sh` skips it |
 | `repo/soloveyko-gpu/` | [Soloveyko](https://github.com/mrquantumoff/soloveyko) for `[qdrnt]`, built from the tag of its latest release as `soloveyko-gpu` (Vulkan), `soloveyko-cuda` and `soloveyko-cpu`. `publish-repo.sh` fills in the version. Not on the ISO |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
@@ -100,6 +101,13 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   files are left alone. `qdrnt-aur` runs `apply` once more at the end, because
   the waywallen Flatpak has no pacman hook. The live ISO gets only `qdrnt.zsh`
   out of the package, through the `90-qdrnt-live-zsh.hook` build hook.
+- **FreeType:** `qdrnt-freetype` doesn't replace `freetype2`, because pacman would ask
+  about the conflict, and an update with `--noconfirm` would fail. Its library is linked into
+  `/usr/lib/glibc-hwcaps/x86-64-v2`, which the loader searches first, also for Qt's
+  `RUNPATH`. A pacman hook keeps the link only while the stock library has the same
+  version, so an update of `freetype2` always takes effect. `check-packages.py` then
+  fails until `qdrnt-freetype` follows. 32-bit programs, Flatpaks and apps that bundle FreeType
+  don't use it, nor do CPUs older than x86-64-v2.
 - **KWin effects:** `/usr/lib/qdrnt/kwin-effects` compares the KWin version in
   the effect's plugin metadata with the installed one, and rebuilds the effect
   with `/usr/lib/qdrnt/aur-install`. A build that fails is not tried again until
@@ -224,7 +232,8 @@ sudo scripts/build-packages.sh && sudo ./buildiso.sh -p desktop
 
 - `scripts/check-packages.py` (`check-packages.yml`, daily) looks up every
   package the ISO and the installer ask for. The installer skips a missing
-  optional package without failing, so nothing else would notice.
+  optional package without failing, so nothing else would notice. It also
+  compares the versions of `qdrnt-freetype` and `freetype2`.
 - `tests/iso/test-iso.py <iso>` boots an ISO in QEMU, runs its own Calamares
   jobs without the pages (`tests/iso/guest/main.py` presets the choices), boots
   the result and runs `tests/iso/guest/check-installed.sh` in it. It needs KVM

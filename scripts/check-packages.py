@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check that every package the ISO and the installer ask for still exists.
+"""Check that every package the ISO and the installer ask for still exists, and
+that qdrnt-freetype is as new as freetype2.
 
 The installer only logs a missing optional package, so a renamed or dropped one
 would go unnoticed. Run as root on Arch/CachyOS with python-yaml, e.g. in the
@@ -53,7 +54,7 @@ def aur_script():
     names = set(re.findall(r"\binstall_aur [\w-]+ ([\w-]+)", text))
     for group in re.findall(r"waywallen_pkgs\+?=\(([^)]*)\)", text):
         names |= set(group.split())
-    return names | {"nvapp", "qdrnt-mirrorlist", "qdrnt-plasma", "qdrnt-settings"}
+    return names | {"nvapp", "qdrnt-mirrorlist", "qdrnt-freetype", "qdrnt-plasma", "qdrnt-settings"}
 
 
 def repos():
@@ -82,6 +83,14 @@ def missing(names, config):
     return gone
 
 
+def freetype_versions():
+    """Ours and the stock one. Systems use the stock library while they differ."""
+    ours = re.search(r"(?m)^pkgver=(.+)$", (ROOT / "pkgbuilds/qdrnt-freetype/PKGBUILD").read_text())[1]
+    info = subprocess.run(["pacman", "-Si", "freetype2"], check=True, capture_output=True, text=True,
+                          env={"LC_ALL": "C", "PATH": "/usr/bin"}).stdout
+    return ours, re.search(r"(?m)^Version\s*: (?:\d+:)?(.+)-", info)[1]
+
+
 def main():
     local = {path.name for path in (ROOT / "pkgbuilds").iterdir()}
     target = pacstrap() | aur_script() | netinstall(
@@ -98,6 +107,10 @@ def main():
         for package in sorted(gone):
             print(f"::error::{name}: package not found: {package}")
         failed |= bool(gone)
+    ours, stock = freetype_versions()
+    if ours != stock:
+        print(f"::error::qdrnt-freetype is {ours}, but freetype2 is {stock}: update it, or text gets thinner")
+        failed = True
     sys.exit(failed)
 
 
