@@ -2,10 +2,10 @@ qdrnt: compute stem darkening for the size after FT_Set_Transform. Qt sets the
 unscaled size and passes display scaling as the transform, so text of Qt Widgets
 apps was darkened too much when the screen is scaled.
 
-diff --git a/include/freetype/internal/ftobjs.h b/include/freetype/internal/ftobjs.h
+diff --git i/include/freetype/internal/ftobjs.h w/include/freetype/internal/ftobjs.h
 index f97262f..3bb82ed 100644
---- a/include/freetype/internal/ftobjs.h
-+++ b/include/freetype/internal/ftobjs.h
+--- i/include/freetype/internal/ftobjs.h
++++ w/include/freetype/internal/ftobjs.h
 @@ -391,6 +391,15 @@ FT_BEGIN_HEADER
    } FT_Face_InternalRec;
  
@@ -22,10 +22,10 @@ index f97262f..3bb82ed 100644
    /**************************************************************************
     *
     * @struct:
-diff --git a/src/base/ftobjs.c b/src/base/ftobjs.c
-index acefdf4..4f6aed7 100644
---- a/src/base/ftobjs.c
-+++ b/src/base/ftobjs.c
+diff --git i/src/base/ftobjs.c w/src/base/ftobjs.c
+index acefdf4..3017625 100644
+--- i/src/base/ftobjs.c
++++ w/src/base/ftobjs.c
 @@ -18,6 +18,7 @@
  
  #include <freetype/ftlist.h>
@@ -75,11 +75,22 @@ index acefdf4..4f6aed7 100644
    /* documentation is in freetype.h */
  
    FT_EXPORT_DEF( void )
-diff --git a/src/psaux/psft.c b/src/psaux/psft.c
-index fd0abe1..76fbabf 100644
---- a/src/psaux/psft.c
-+++ b/src/psaux/psft.c
-@@ -497,10 +497,13 @@
+@@ -955,6 +990,10 @@
+     if ( load_flags & FT_LOAD_BITMAP_METRICS_ONLY )
+       load_flags &= ~FT_LOAD_RENDER;
+ 
++    /* for stem darkening in the CFF engine; set again below, since */
++    /* the auto-hinter loads glyphs into the same slot              */
++    slot->internal->load_flags = load_flags;
++
+     /*
+      * Determine whether we need to auto-hint or not.
+      * The general rules are:
+diff --git i/src/psaux/psft.c w/src/psaux/psft.c
+index fd0abe1..5bd7a36 100644
+--- i/src/psaux/psft.c
++++ w/src/psaux/psft.c
+@@ -497,10 +497,15 @@
  #endif
  
  
@@ -88,17 +99,20 @@ index fd0abe1..76fbabf 100644
    FT_LOCAL_DEF( CF2_Fixed )
    cf2_getPpemY( PS_Decoder*  decoder )
    {
-+    FT_Fixed  scale_x, scale_y;
++    FT_GlyphSlot  slot    = decoder->builder.face->glyph;
++    FT_Fixed      scale_x = 0x10000L;
++    FT_Fixed      scale_y = 0x10000L;
 +
 +
      FT_ASSERT( decoder                     &&
                 decoder->builder.face       &&
                 decoder->builder.face->size );
-@@ -514,8 +517,12 @@
+@@ -514,8 +519,13 @@
       * darkening, which is disabled for getting the unscaled outline.
       *
       */
-+    FT_Face_Transform_Scale( decoder->builder.face, &scale_x, &scale_y );
++    if ( !( slot && slot->internal->load_flags & FT_LOAD_IGNORE_TRANSFORM ) )
++      FT_Face_Transform_Scale( decoder->builder.face, &scale_x, &scale_y );
 +
      return cf2_intToFixed(
 -             decoder->builder.face->size->metrics.y_ppem );
@@ -108,10 +122,10 @@ index fd0abe1..76fbabf 100644
    }
  
  
-diff --git a/src/truetype/ttgload.c b/src/truetype/ttgload.c
+diff --git i/src/truetype/ttgload.c w/src/truetype/ttgload.c
 index 2c934bb..1530348 100644
---- a/src/truetype/ttgload.c
-+++ b/src/truetype/ttgload.c
+--- i/src/truetype/ttgload.c
++++ w/src/truetype/ttgload.c
 @@ -2563,7 +2563,8 @@
    static FT_Pos
    tt_compute_darkening_26_6( TT_Driver  driver,
