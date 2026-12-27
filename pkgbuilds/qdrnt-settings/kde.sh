@@ -9,6 +9,7 @@
 #     runs its layout script for users without a panel layout yet.
 #   - /etc/xdg/kdeglobals, kwinrc, breezerc: fonts, accent colour from the
 #     wallpaper, dark colours, KWin effects and window borders.
+#   - /etc/xdg/konsolerc: a default Konsole profile with qdrnt Glass's colours.
 #   - /etc/xdg/autostart: the waywallen daemon, when its wallpaper is used.
 
 font() { echo "Fira Sans,$1,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"; }
@@ -150,4 +151,15 @@ INI
         printf '%s\n' "[Common]" "OutlineEnabled=false" "OutlineIntensity=OutlineOff"
         if has_pkg kwin-effect-rounded-corners-git; then echo "RoundedCorners=false"; fi
     } | managed /etc/xdg/breezerc
+
+    # --- Konsole: a default profile with qdrnt Glass's colours ---
+    local profile=/usr/local/share/konsole/qdrnt.profile
+    if has_pkg konsole && [[ -f /usr/share/konsole/QdrntGlass.colorscheme ]]; then
+        printf '%s\n' "[Appearance]" "ColorScheme=QdrntGlass" "" \
+            "[General]" "Name=qdrnt" "Parent=FALLBACK/" | managed "$profile"
+        printf '%s\n' "[Desktop Entry]" "DefaultProfile=qdrnt.profile" | managed /etc/xdg/konsolerc
+    else
+        unmanaged /etc/xdg/konsolerc
+        unmanaged "$profile"
+    fi
 }
