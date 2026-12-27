@@ -9,6 +9,14 @@ source "$(dirname "${BASH_SOURCE[0]}")/kde.sh"
 
 # shellcheck disable=SC2034
 share="$(dirname "${BASH_SOURCE[0]}")"
+# What kde.sh reads of the theme and of Breeze, so that neither has to be installed
+# shellcheck disable=SC2034
+root="$tmp/root"
+for scheme in BreezeDark QdrntGlass; do
+    printf '%s\n' "[Colors:Window]" "BackgroundNormal=0,0,0" "" "[WM]" "activeBackground=0,0,0" \
+        | install -Dm644 /dev/stdin "$root/usr/share/color-schemes/$scheme.colors"
+done
+install -Dm644 /dev/null "$root/usr/share/plasma/look-and-feel/org.qdrnt.glass.desktop/contents/defaults"
 packages=()
 has_pkg() { [[ " ${packages[*]} " == *" $1 "* ]]; }
 managed() { install -D /dev/stdin "$tmp$1"; }
@@ -19,7 +27,7 @@ effect_kwin() { echo "$built_for"; }
 
 expect_plugins() { # expect_plugins <what> <wanted keys, sorted>
     local actual
-    kde_defaults 2>/dev/null
+    kde_defaults
     actual="$(sed -n '/^\[Plugins\]$/,/^$/s/Enabled=/=/p' "$tmp/etc/xdg/kwinrc" | sort | paste -sd' ')"
     [[ "$2" == "$actual" ]] || { echo "FAIL $1: wanted '$2', got '$actual'" >&2; exit 1; }
     echo "ok   $1"
@@ -34,7 +42,7 @@ expect_plugins "keeps KWin's blur until the other is rebuilt" "better_blur_dx=tr
 
 # qdrnt Glass's own outline only where the effect does not draw one
 expect_outline() { # expect_outline <what> <contents of qdrntrc>
-    kde_defaults 2>/dev/null
+    kde_defaults
     local actual
     actual="$( (cat "$tmp/etc/xdg/qdrntrc" 2>/dev/null || :) | paste -sd' ')"
     [[ "$2" == "$actual" ]] || { echo "FAIL $1: wanted '$2', got '$actual'" >&2; exit 1; }

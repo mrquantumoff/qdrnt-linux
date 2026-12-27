@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2154
-# KDE Plasma defaults, sourced by apply, which sets $share. All of it is
+# KDE Plasma defaults, sourced by apply, which sets $share and, from kwin.sh, $root. All of it is
 # system-wide, so it reaches every user and System Settings changes win:
 #   - /usr/local/share/plasma/look-and-feel/org.qdrnt.desktop: global theme with
 #     the panel layout (top bar + floating dock) and the theme picks: those of
@@ -22,7 +22,7 @@ kde_defaults() {
     local icon_theme=breeze-dark
     has_pkg papirus-icon-theme && icon_theme=Papirus-Dark
 
-    local glass_defaults=/usr/share/plasma/look-and-feel/org.qdrnt.glass.desktop/contents/defaults
+    local glass_defaults=$root/usr/share/plasma/look-and-feel/org.qdrnt.glass.desktop/contents/defaults
     local glass=false scheme=BreezeDark
     if has_pkg qdrnt-plasma && [[ -f "$glass_defaults" ]]; then
         glass=true
@@ -95,7 +95,7 @@ INI
             /^\[/ { keep = ($0 ~ /^\[(ColorEffects|Colors):/ || $0 == "[WM]") }
             keep { print }
             keep && $0 == "[WM]" && wm_font != "" { print wm_font }
-        ' "/usr/share/color-schemes/$scheme.colors" | sed 's/^\[/\n[/'
+        ' "$root/usr/share/color-schemes/$scheme.colors" | sed 's/^\[/\n[/'
     } | managed /etc/xdg/kdeglobals
 
     # --- kwinrc: effects, borders, Meta opens KRunner ---
@@ -161,7 +161,7 @@ INI
 
     # --- Konsole: a default profile with qdrnt Glass's colours ---
     local profile=/usr/local/share/konsole/qdrnt.profile
-    if has_pkg konsole && [[ -f /usr/share/konsole/QdrntGlass.colorscheme ]]; then
+    if has_pkg konsole && [[ -f "$root/usr/share/konsole/QdrntGlass.colorscheme" ]]; then
         printf '%s\n' "[Appearance]" "ColorScheme=QdrntGlass" "" \
             "[General]" "Name=qdrnt" "Parent=FALLBACK/" | managed "$profile"
         printf '%s\n' "[Desktop Entry]" "DefaultProfile=qdrnt.profile" | managed /etc/xdg/konsolerc
