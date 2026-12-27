@@ -11,7 +11,8 @@
 #
 # Only packages whose inputs changed since their last build are built: the
 # bucket's qdrnt.built holds a fingerprint per package (packaging files, plus
-# the calamares submodule or the upstream commit of git sources). Set
+# the calamares submodule or the upstream commit of git sources, and the Qt
+# version for qdrnt-plasma). Set
 # QDRNT_REBUILD=1 to build everything. A run waits for one that is already
 # publishing, on this machine or another (qdrnt.lock in the bucket).
 #
@@ -120,12 +121,18 @@ hash_tree() { (cd "$1" && find . -name .git -prune -o -type f -print0 | sort -z 
 # fingerprint <dir> <name>: hash of everything that decides what a build produces.
 # Fails if an upstream git repo can't be reached.
 fingerprint() {
-    local dir="$1" name="$2" inputs src url ref head
+    local dir="$1" name="$2" inputs src url ref head qt
     inputs="$(hash_tree "$dir")" || return 1
     inputs+="${extra_deps[$name]:-}"
     case "$name" in # built from a submodule
         qdrnt-calamares) inputs+="$(hash_tree "$src_dir/calamares")" || return 1 ;;
-        qdrnt-plasma) inputs+="$(hash_tree "$src_dir/qdrnt-plasma")" || return 1 ;;
+        qdrnt-plasma)
+            inputs+="$(hash_tree "$src_dir/qdrnt-plasma")" || return 1
+            # Built again for each Qt, see its PKGBUILD.
+            qt="$(LC_ALL=C pacman -Si qt6-base | sed -n 's/^Version *: \(.*\)-.*/\1/p;T;q')"
+            [[ -n "$qt" ]] || return 1
+            inputs+="$qt"
+            ;;
     esac
     if [[ -f "$dir/.SRCINFO" ]]; then
         while read -r src; do
