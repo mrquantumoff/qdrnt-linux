@@ -30,9 +30,9 @@ for pkg in kwin-effects-better-blur-dx kwin-effect-rounded-corners-git; do
     pacman -Qq "$pkg" &>/dev/null || continue
     [[ "$(built_for "$pkg")" != "$kwin" ]] || continue
 
-    # Don't repeat a failed build on every boot: wait for a new AUR commit or KWin.
-    commit="$(git ls-remote "https://aur.archlinux.org/${pkg}.git" HEAD | cut -f1)"
-    [[ -n "$commit" ]] || { log "the AUR is unreachable, retrying on the next boot"; rc=1; continue; }
+    # Don't repeat a failed build on every boot: wait for a new VAUR commit or KWin.
+    commit="$(git ls-remote "https://vaur.butterfly.so/${pkg}.git" HEAD | cut -f1)"
+    [[ -n "$commit" ]] || { log "VAUR is unreachable, retrying on the next boot"; rc=1; continue; }
     attempt="$pkg $kwin $commit"
     if grep -qxF "$attempt" "$failed" 2>/dev/null; then
         log "$pkg does not build for KWin $kwin yet"

@@ -1,4 +1,5 @@
-# AUR packages prebuilt into the [qdrnt] repo by scripts/publish-repo.sh.
+# AUR packages prebuilt into the [qdrnt] repo by scripts/publish-repo.sh. They are
+# cloned from VAUR, so check that a new one is in https://vaur.butterfly.so first.
 # One pkgbase per line; split packages are all published. Build dependencies the
 # AUR package forgot to declare go after its name.
 #

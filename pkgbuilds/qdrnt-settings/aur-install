@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build an AUR package as a throwaway user and install it, for packages that
-# can't come prebuilt from [qdrnt].
+# can't come prebuilt from [qdrnt]. The recipe comes from VAUR, the AUR subset that
+# passed a malware review (https://github.com/bflycomputer/vaur), never the AUR.
 # Usage: aur-install <pkgbase> <pkgname>...   (pkgnames: split packages to install)
 # Exits with 3 if the package does not compile, 1 for anything a retry may fix.
 set -u
@@ -48,7 +49,8 @@ id "$build_user" &>/dev/null || useradd --system --home-dir "$workdir/home" --no
 install -d -o "$build_user" "$workdir" "$workdir/home"
 
 log "building $base"
-as_builder git clone --quiet --depth 1 "https://aur.archlinux.org/${base}.git" "$dir" || fail "cloning failed"
+# VAUR's git server can't do shallow clones.
+as_builder git clone --quiet "https://vaur.butterfly.so/${base}.git" "$dir" || fail "cloning failed"
 
 # Dependencies are installed here, the build user has no sudo. Only those in the
 # pkgbase section (before the first `pkgname =`): `pacman -U` resolves the rest.

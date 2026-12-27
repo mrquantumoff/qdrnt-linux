@@ -15,6 +15,9 @@
 # QDRNT_REBUILD=1 to build everything. A run waits for one that is already
 # publishing, on this machine or another (qdrnt.lock in the bucket).
 #
+# AUR packages come from VAUR (https://github.com/bflycomputer/vaur), which only
+# serves recipes that passed a malware review. There is no fallback to the AUR.
+#
 # quadrant-preview-bin follows Quadrant's GitHub releases like the app's Preview
 # channel: the newest preview, or the stable release once that is as new.
 # soloveyko-gpu follows Soloveyko's latest stable release.
@@ -151,11 +154,12 @@ while read -r base extra; do
     [[ -z "$base" || "$base" == \#* ]] && continue
     wanted[$base]=1
     dir="$build_workdir/aur-src/$base"
-    if git clone --quiet --depth 1 "https://aur.archlinux.org/${base}.git" "$dir"; then
+    # VAUR's git server can't do shallow clones.
+    if git clone --quiet "https://vaur.butterfly.so/${base}.git" "$dir"; then
         sources+=("$dir")
         extra_deps[$base]="$extra"
     else
-        echo "::warning::cloning $base from the AUR failed, keeping the published version"
+        echo "::warning::cloning $base from VAUR failed, keeping the published version"
     fi
 done < "$src_dir/repo/aur-packages"
 
