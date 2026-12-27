@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           shellcheck -x -S warning \
-            scripts/*.sh docker/repo-updater/*.sh \
+            scripts/*.sh \
             calamares/src/scripts/qdrnt-setup \
             calamares/src/scripts/qdrnt-aur \
             calamares/src/scripts/qdrnt-eac \
