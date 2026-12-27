@@ -34,6 +34,7 @@
 #                        exactly one key, without a passphrase.
 #   QDRNT_GPG_KEYID      without QDRNT_GPG_KEY: fingerprint of a signing key
 #                        that is already in root's keyring
+#   GITHUB_RUN_ID        set in the workflow, see the lock below
 #   GITHUB_TOKEN         optional, for GitHub's API rate limit
 set -euo pipefail
 
@@ -69,14 +70,17 @@ state="${repo_name}.built"
 mkdir -p "$repo"
 
 # S3 has no locks, so write one, then see whether another run overwrote it. One
-# older than any run may take was left by a run that got killed.
+# older than any run may take was left by a run that got killed. The workflow never
+# runs twice at once, so there, any lock of the workflow is one of a cancelled run.
+# (Its runners are called runnervm*, which is what older locks have.)
 lock="s3:${bucket}/${repo_name}.lock"
-lock_id="$(uname -n)-$$-$RANDOM"
+lock_id="${GITHUB_RUN_ID:+ci-}$(uname -n)-$$-$RANDOM"
 lock_owner() {
     local files owner since
     files="$(rclone lsf --files-only "s3:${bucket}")" || return 1
     grep -qxF "${repo_name}.lock" <<<"$files" || return 0
     read -r owner since <<<"$(rclone cat "$lock")"
+    [[ -z "${GITHUB_RUN_ID:-}" || "$owner" == "$lock_id" || "$owner" != @(ci-|runnervm)* ]] || return 0
     (($(date +%s) - ${since:-0} > 5 * 3600)) || echo "$owner"
 }
 for ((minute = 0; ; minute++)); do

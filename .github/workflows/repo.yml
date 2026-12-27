@@ -66,7 +66,7 @@ jobs:
         run: |
           docker run --rm --network host -v "$PWD:/src" -w /src \
             -e QDRNT_S3_ENDPOINT -e QDRNT_S3_ACCESS_KEY -e QDRNT_S3_SECRET_KEY \
-            -e QDRNT_S3_BUCKET -e QDRNT_GPG_KEY -e GITHUB_TOKEN \
+            -e QDRNT_S3_BUCKET -e QDRNT_GPG_KEY -e GITHUB_TOKEN -e GITHUB_RUN_ID \
             cachyos/cachyos:latest bash -c '
               set -euo pipefail
               pacman-key --init
