@@ -138,8 +138,8 @@ It sets up, for the packages that are installed:
 
 - **KDE Plasma:** the `org.qdrnt.desktop` global theme. Every user gets qdrnt
   Glass (Breeze Dark without it), an accent colour from the wallpaper, Fira
-  Sans / FiraCode Nerd fonts, kwi as the terminal, no window side borders, and
-  Meta opening KRunner. The panel layout is a floating 40 px top bar (pager,
+  Sans / FiraCode Nerd fonts, kwi as the terminal, qdrnt Glass colours in
+  Konsole, no window side borders, and Meta opening KRunner. The panel layout is a floating 40 px top bar (pager,
   app menu, centred clock, tray, logout) and a floating dock that moves out of
   the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the
   waywallen wallpaper (its daemon starts on login) and Better Blur DX, each

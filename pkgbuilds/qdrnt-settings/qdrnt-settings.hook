@@ -19,6 +19,7 @@ Target = papirus-icon-theme
 Target = ttf-fira-sans
 Target = ttf-firacode-nerd
 Target = kwi
+Target = konsole
 Target = zen-browser-bin
 Target = mangohud
 Target = libvirt
