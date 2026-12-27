@@ -1,0 +1,44 @@
+name: Reach the S3 server
+description: >
+  Joins the tailnet and waits until the S3 server answers there. Cloudflare, in front
+  of the public address, limits the upload size and breaks some signed requests.
+
+inputs:
+  oauth-client-id:
+    description: Tailscale OAuth client for tag:ci
+    required: true
+  oauth-secret:
+    description: its secret
+    required: true
+  endpoint:
+    description: S3 API URL with the server's address in the tailnet
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Join the tailnet
+      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+      with:
+        oauth-client-id: ${{ inputs.oauth-client-id }}
+        oauth-secret: ${{ inputs.oauth-secret }}
+        tags: tag:ci
+
+    # Right after joining, the server's tailnet name sometimes doesn't resolve yet.
+    - name: Wait for the S3 server
+      shell: bash
+      run: |
+        for ((try = 1; try <= 24; try++)); do
+          # Any HTTP answer will do, even "access denied".
+          if curl --silent --output /dev/null --max-time 10 "$S3_ENDPOINT"; then
+            echo "reachable after $try tries"
+            exit 0
+          fi
+          sudo resolvectl flush-caches || true
+          sleep 5
+        done
+        echo "::error::the S3 server is not reachable over the tailnet"
+        tailscale status || true
+        exit 1
+      env:
+        S3_ENDPOINT: ${{ inputs.endpoint }}

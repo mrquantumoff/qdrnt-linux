@@ -57,6 +57,7 @@ jobs:
 
           paths = sorted(set(
               glob.glob(".github/workflows/*.yml")
+              + glob.glob(".github/actions/*/action.yml")
               + [
                   "calamares/settings_online.conf",
                   "calamares/settings_offline.conf",
