@@ -117,8 +117,15 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   `/usr/lib/glibc-hwcaps/x86-64-v2`, which the loader searches first, also for Qt's
   `RUNPATH`. A pacman hook keeps the link only while the stock library has the same
   version, so an update of `freetype2` always takes effect. `check-packages.py` then
-  fails until `qdrnt-freetype` follows. 32-bit programs, Flatpaks and apps that bundle FreeType
+  fails until `qdrnt-freetype` follows. 32-bit programs and apps that bundle FreeType
   don't use it, nor do CPUs older than x86-64-v2.
+  Flatpaks get a build without bzip2, which their runtimes lack under that name, through the
+  unmanaged extension `org.freedesktop.Platform.GL.host`, whose `lib` comes before the runtime's.
+  `select` links it in `/var/lib/flatpak/extension`, unless the user has one of their own.
+  It can be newer or older than the runtime's FreeType.
+  Qt Quick draws text from distance fields when the screen is scaled, so FreeType's darkening
+  is lost. `QT_DF_*` lowers the threshold at small sizes instead. The values were fitted to the
+  ink of darkened text at the same physical size (Inter, 8 to 18 pt at 1.75x).
 - **KWin effects:** `/usr/lib/qdrnt/kwin-effects` compares the KWin version in
   the effect's plugin metadata with the installed one, and rebuilds the effect
   with `/usr/lib/qdrnt/aur-install`. A build that fails is not tried again until

@@ -6,7 +6,7 @@
 # and clearstem's (0004) for it. scripts/check-packages.py fails until then.
 pkgname=qdrnt-freetype
 pkgver=2.15.0
-pkgrel=2
+pkgrel=3
 pkgdesc="FreeType with macOS-like stem darkening, used instead of the stock library"
 arch=(x86_64)
 url="https://github.com/aurora-silicon/clearstem"
@@ -39,11 +39,22 @@ build() {
     arch-meson "freetype-$pkgver" build -D default_library=shared -D error_strings=true \
         -D harfbuzz=dynamic -D hvf=disabled
     meson compile -C build
+
+    # For Flatpaks, see `select`. Their runtimes have no libbz2.so.1.0, and those
+    # with a glibc before 2.38 have no __isoc23_strtol.
+    printf '%s\n' '#include <features.h>' '#undef __GLIBC_USE_C23_STRTOL' \
+        '#define __GLIBC_USE_C23_STRTOL 0' >flatpak.h
+    CFLAGS+=" -include $srcdir/flatpak.h" arch-meson "freetype-$pkgver" build-flatpak \
+        -D default_library=shared -D error_strings=true \
+        -D harfbuzz=dynamic -D hvf=disabled -D bzip2=disabled
+    meson compile -C build-flatpak
 }
 
 package() {
     # Only the library, under its full version: `select` links it.
     install -Dm755 -t "$pkgdir/usr/lib/qdrnt/freetype" build/libfreetype.so.6.*.*[0-9]
+    install -Dm755 build-flatpak/libfreetype.so.6.*.*[0-9] \
+        "$pkgdir/usr/lib/qdrnt/freetype/flatpak/lib/libfreetype.so.6"
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "freetype-$pkgver/docs/FTL.TXT" LICENSE.clearstem
 
     # No source array for these, so they count without checksums.

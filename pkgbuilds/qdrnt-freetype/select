@@ -8,14 +8,25 @@
 set -eu
 dir=/usr/lib/glibc-hwcaps/x86-64-v2
 
+# Flatpak runtimes load the libraries of this extension, meant for GPU drivers from
+# the host, before their own.
+flatpak=/var/lib/flatpak/extension/org.freedesktop.Platform.GL.host/x86_64/1.4
+flatpak_ours=/usr/lib/qdrnt/freetype/flatpak
+
 # libfreetype.so.6.<x>.<y>: differs for each release of FreeType.
 stock="$(readlink -f /usr/lib/libfreetype.so.6)"
 ours="/usr/lib/qdrnt/freetype/${stock##*/}"
 if [ -f "$ours" ]; then
     mkdir -p "$dir"
     ln -sfT "$ours" "$dir/libfreetype.so.6"
+    # Not when the user has such an extension of their own.
+    if [ -x /usr/bin/flatpak ] && { [ "$(readlink "$flatpak")" = "$flatpak_ours" ] || [ ! -e "$flatpak" ]; }; then
+        mkdir -p "${flatpak%/*}"
+        ln -sfT "$flatpak_ours" "$flatpak"
+    fi
 else
     echo "FreeType ${stock##*.so.} is not the version qdrnt patched, using the stock one"
     rm -f "$dir/libfreetype.so.6"
+    if [ "$(readlink "$flatpak")" = "$flatpak_ours" ]; then rm -f "$flatpak"; fi
 fi
 ldconfig

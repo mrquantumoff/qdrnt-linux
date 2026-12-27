@@ -4,6 +4,7 @@ Operation = Install
 Operation = Upgrade
 Type = Package
 Target = freetype2
+Target = flatpak
 Target = qdrnt-freetype
 
 [Action]

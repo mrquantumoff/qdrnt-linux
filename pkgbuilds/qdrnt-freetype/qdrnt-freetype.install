@@ -2,4 +2,11 @@ post_remove() {
     rm -f /usr/lib/glibc-hwcaps/x86-64-v2/libfreetype.so.6
     rmdir --ignore-fail-on-non-empty -p /usr/lib/glibc-hwcaps/x86-64-v2 2>/dev/null
     ldconfig
+
+    local flatpak=/var/lib/flatpak/extension/org.freedesktop.Platform.GL.host/x86_64/1.4
+    if [ "$(readlink "$flatpak")" = /usr/lib/qdrnt/freetype/flatpak ]; then
+        rm -f "$flatpak"
+        rmdir --ignore-fail-on-non-empty -p "${flatpak%/*}" 2>/dev/null
+    fi
+    return 0
 }
