@@ -11,7 +11,10 @@ and a fork of [cachyos-calamares](https://github.com/CachyOS/cachyos-calamares)
 branch `qdrnt`, included here as the `calamares/` submodule).
 
 **Download:** see [Releases](https://github.com/mrquantumoff/qdrnt-linux/releases).
-A new ISO is built automatically on the 1st of every month.
+A new ISO is built automatically on the 1st of every month. The newest one is always at
+<https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso> (with
+[`.sha256`](https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso.sha256) and
+[`.sig`](https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso.sig)).
 
 **Verify:** ISOs from January 2027 on are signed with
 [`keys/qdrnt-iso.asc`](keys/qdrnt-iso.asc), fingerprint
@@ -28,12 +31,13 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 
 | | CachyOS | qdrnt |
 |---|---|---|
-| Desktop | KDE Plasma (Plasma Login Manager) | **COSMIC** (cosmic-greeter, greetd autologin) |
+| Desktop | KDE Plasma, CachyOS look | KDE Plasma with **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)**: the same look, top bar and dock as an installed system, with its KWin effects and Better Blur DX |
 | Browser | Firefox | **Zen** |
 | Live shell | bash, plus fish config | **zsh**: oh-my-zsh with the **duellj** theme, autosuggestions, syntax highlighting |
 | Fonts | Noto, DejaVu, Liberation… | Same, plus **Fira** (Code, Mono, Sans, Nerd) |
 | Idle / lock | Plasma defaults | **Screen-off and suspend disabled**, so the live session never sleeps |
-| Dock | – | **"Install qdrnt"**, Zen, Files, Terminal, Editor, Settings |
+| Dock | – | **"Install qdrnt"**, Zen, Dolphin, kwi, System Settings |
+| Installer look | CachyOS colours | Follows the desktop's theme |
 | Installer source | Downloads `cachyos-calamares-next` from the repo when launched | **Built into the ISO** (`qdrnt-calamares`, from the submodule), so it can't be swapped out |
 | Keyring | Re-initialised before the installer | `qdrnt-refresh-keyring`: **waits for NTP sync first**, rebuilds the keyring, installs the newest keyring packages, retries 3× |
 | ISO name / label / boot menu | `cachyos-…`, `COS_…`, "CachyOS" | `qdrnt-…`, `QDRNT_…`, "qdrnt" |
@@ -42,7 +46,7 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 
 | | CachyOS | qdrnt |
 |---|---|---|
-| Desktop choices | ~17 desktops and window managers, KDE is the default | **COSMIC (default), KDE Plasma, GNOME** only |
+| Desktop choices | ~17 desktops and window managers, KDE is the default | **KDE Plasma (default), COSMIC, GNOME** only |
 | Package list | Downloaded from CachyOS's GitHub at install time | **Bundled** with the installer (reproducible) |
 | User shell | fish | **zsh** (also the default for users added later) |
 | sudo | `sudo` | **`sudo-rs`** (the Rust rewrite, same sudoers files) |
@@ -141,7 +145,8 @@ It sets up, for the packages that are installed:
   Sans / FiraCode Nerd fonts, kwi as the terminal, qdrnt Glass colours in
   Konsole, no window side borders, and Meta opening KRunner. The panel layout is a floating 40 px top bar (pager,
   app menu, centred clock, tray, logout) and a floating dock that moves out of
-  the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the
+  the way of windows (Kickoff on Meta+A, Zen, Dolphin, kwi, Discover and System
+  Settings). The desktop uses the
   waywallen wallpaper (its daemon starts on login) and Better Blur DX, each
   only when it is installed.
 - **Heavier text (`qdrnt-freetype`):** FreeType with stem darkening from
@@ -270,7 +275,7 @@ host's `makepkg.conf` uses `-march=native`.
 `.github/workflows/monthly-iso.yml` runs at 04:00 UTC on the 1st of each month,
 and can also be started manually from the Actions tab.
 
-Each release offers the ISO two ways:
+Each release offers the ISO three ways:
 
 - **GitHub:** the release carries the ISO split into `.partNN` files
   (GitHub's 2 GiB asset limit), its `.sha256` and the package list. Rebuild
@@ -287,6 +292,10 @@ Each release offers the ISO two ways:
   (private key), `SF_USER` and `SF_PROJECT`; without them only the GitHub
   download is published. Optional `SF_API_KEY` makes each new ISO the
   project's default download.
+
+- **S3:** the whole ISO as `qdrnt-latest.iso` in the bucket of the `[qdrnt]` repo,
+  with its `.sha256` and `.sig` (`scripts/publish-iso.sh`). Each release replaces the
+  last one there. Needs the S3 and Tailscale secrets of `repo.yml`.
 
 ### SourceForge git mirror
 

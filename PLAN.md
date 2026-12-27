@@ -25,13 +25,21 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 
 ## Live ISO
 
-- **Desktop:** COSMIC. `liveuser` is logged in automatically through greetd's
-  `initial_session` (`etc/greetd/qdrnt-live.toml` plus a drop-in for
-  `cosmic-greeter.service`).
-- **COSMIC live tweaks** (`etc/skel/.config/cosmic/`): screen-off and suspend
-  timers are disabled, so the session never locks or sleeps. The dock pins
-  "Install qdrnt" (`/usr/local/share/applications/qdrnt-install.desktop`),
-  Zen, Files, Terminal, Text Editor and Settings.
+- **Desktop:** KDE Plasma with qdrnt Glass, set up by the same packages as an
+  installed system: `qdrnt-settings` (its pacman hook runs while the ISO is built)
+  and `qdrnt-plasma`. `liveuser` is logged in automatically by the Plasma Login
+  Manager (`etc/plasmalogin.conf.d/autologin.conf`).
+- **KWin effects:** `build-packages.sh` builds `kwin-effects-qdrnt` and
+  `kwin-effects-better-blur-dx` for the current KWin, and `util-iso.sh` adds the ones
+  that built to the package list. Without them KWin's own blur and animations are
+  used. `qdrnt-kwin-effects.service`, which rebuilds them, is masked.
+- **Plasma live tweaks** (`etc/skel/.config/`): no screen lock, screen-off, suspend,
+  wallet or file indexing, and KWin takes the keyboard layout from locale1, which
+  Calamares sets. The files in `var/lib/qdrnt/done/` tell `qdrnt-settings` to leave
+  out its disk maintenance. There is no waywallen, its daemon is a Flatpak.
+- **Dock:** `plasma-layout.js` pins "Install qdrnt"
+  (`/usr/local/share/applications/qdrnt-install.desktop`), which only exists on the
+  ISO, then Zen, Dolphin, kwi, Discover (not on the ISO) and System Settings.
 - **Included:** Zen (no Firefox), zsh with oh-my-zsh (`qdrnt.zsh`, no
   `cachyos-zsh-config`), Fira fonts, and gparted.
 - **Not included:** CUDA, Proton VPN and Proton Mail, the office suites, and
@@ -45,10 +53,13 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 - **Installer:** `qdrnt-calamares` is built into the ISO. `calamares-online.sh`
   no longer installs `cachyos-calamares` (formerly `-next`) at launch, which would replace
   the qdrnt configuration.
+- **Installer look:** `pkexec-wrapper` passes the live user's Plasma settings on, so
+  Calamares, which runs as root, gets the same style, colours, icons and fonts. Its
+  branding has no colours of its own.
 
 ## Installed system (set in `calamares/`)
 
-- **Desktops:** COSMIC (default), KDE Plasma, or GNOME. All other desktops are
+- **Desktops:** KDE Plasma (default), COSMIC, or GNOME. All other desktops are
   removed.
 - **Shell:** zsh with oh-my-zsh (`qdrnt.zsh`, `oh-my-zsh-git`,
   `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-completions`, `fzf`,
@@ -99,8 +110,8 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   installed (KDE, browser, MangoHud, `/etc/profile.d`) and turns on scrub,
   smartd and paccache. `managed.sh` records a hash per written file, so edited
   files are left alone. `qdrnt-aur` runs `apply` once more at the end, because
-  the waywallen Flatpak has no pacman hook. The live ISO gets only `qdrnt.zsh`
-  out of the package, through the `90-qdrnt-live-zsh.hook` build hook.
+  the waywallen Flatpak has no pacman hook. The live ISO has the package installed
+  too.
 - **FreeType:** `qdrnt-freetype` doesn't replace `freetype2`, because pacman would ask
   about the conflict, and an update with `--noconfirm` would fail. Its library is linked into
   `/usr/lib/glibc-hwcaps/x86-64-v2`, which the loader searches first, also for Qt's
@@ -249,7 +260,10 @@ test with KDE and COSMIC, and `scripts/sign-iso.sh` signs it with the
 `ISO_GPG_KEY` secret (public key: `keys/qdrnt-iso.asc`). GitHub caps release assets at 2 GiB, so
 the ISO is uploaded as `.partNN` pieces plus a `.sha256` of the whole ISO.
 Rebuild it with `cat *.iso.part* > qdrnt.iso`. When the SourceForge secrets are
-set, the whole ISO is also uploaded there and linked from the release notes.
+set, the whole ISO is also uploaded there and linked from the release notes. Last,
+`scripts/publish-iso.sh` puts it into the `qdrnt-repo` bucket as `qdrnt-latest.iso`
+(plus `.sha256` and `.sig`), over the previous one. `publish-repo.sh` only touches
+`x86_64/` there.
 
 ## Updating from upstream
 
