@@ -55,6 +55,9 @@ fi
 # --- KDE Plasma ---------------------------------------------------------------
 if has_pkg plasma-workspace; then kde_defaults; fi
 
+# --- paru: qdrnt-plasma's effects are not from the AUR --------------------------
+if [[ -x /usr/lib/qdrnt/paru-nowarn ]]; then /usr/lib/qdrnt/paru-nowarn; fi
+
 # --- Disk maintenance ---------------------------------------------------------
 if [[ "$(findmnt -no FSTYPE /)" == btrfs ]]; then
     once btrfs-scrub systemctl enable --now btrfs-scrub@-.timer
