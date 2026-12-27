@@ -1,0 +1,5 @@
+post_remove() {
+    rm -f /usr/lib/glibc-hwcaps/x86-64-v2/libfreetype.so.6
+    rmdir --ignore-fail-on-non-empty -p /usr/lib/glibc-hwcaps/x86-64-v2 2>/dev/null
+    ldconfig
+}

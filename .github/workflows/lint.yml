@@ -25,6 +25,7 @@ jobs:
           test -f qdrnt-plasma/CMakeLists.txt
           bash -n pkgbuilds/nvapp/PKGBUILD
           bash -n pkgbuilds/qdrnt-calamares/PKGBUILD
+          bash -n pkgbuilds/qdrnt-freetype/PKGBUILD
           bash -n pkgbuilds/qdrnt-mirrorlist/PKGBUILD
           bash -n pkgbuilds/qdrnt-plasma/PKGBUILD
           bash -n pkgbuilds/qdrnt-settings/PKGBUILD
@@ -39,6 +40,7 @@ jobs:
             calamares/src/scripts/qdrnt-setup \
             calamares/src/scripts/qdrnt-aur \
             calamares/src/scripts/qdrnt-eac \
+            pkgbuilds/qdrnt-freetype/select \
             pkgbuilds/qdrnt-settings/{apply,aur-install,kwin-effects,*.sh} \
             tests/iso/guest/*.sh \
             calamares/src/scripts/qdrnt-repos

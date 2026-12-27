@@ -1,0 +1,12 @@
+# 00: before the hooks that use FreeType, such as fontconfig's.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = freetype2
+Target = qdrnt-freetype
+
+[Action]
+Description = Selecting the FreeType library...
+When = PostTransaction
+Exec = /usr/lib/qdrnt/freetype/select
