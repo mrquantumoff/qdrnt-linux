@@ -18,7 +18,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 | `repo/soloveyko-gpu/` | [Soloveyko](https://github.com/mrquantumoff/soloveyko) for `[qdrnt]`, built from the tag of its latest release as `soloveyko-gpu` (Vulkan), `soloveyko-cuda` and `soloveyko-cpu`. `publish-repo.sh` fills in the version. Not on the ISO |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
 | `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*`, the listed AUR packages (Quadrant is `quadrant-bin`) and `quadrant-preview-bin`, Quadrant's newest preview or stable release, into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages whose inputs changed are rebuilt |
-| `.github/workflows/repo.yml` | Runs `publish-repo.sh` every Monday, and when Quadrant's or Soloveyko's release workflow or you start it |
+| `.github/workflows/repo.yml` | Runs `publish-repo.sh` every day at midnight Istanbul time, and when Quadrant's or Soloveyko's release workflow or you start it |
 | `scripts/lib-makepkg.sh` | Build user, portable makepkg flags and dependency install shared by both build scripts |
 | `scripts/wsl-build.sh`, `scripts/wsl-build.ps1` | Builds the ISO in the `cachyos` WSL distro |
 

@@ -50,7 +50,7 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 | KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)** (carried on the ISO): colours that follow the wallpaper, frosted windows, a Quadrant splash screen, Papirus icons, plus Fira fonts, a top bar with a centred clock and a floating dock, waywallen wallpaper and Better Blur DX (when its AUR build succeeds) |
 | Shell setup | powerlevel10k prompt | **oh-my-zsh + duellj** theme, zsh-autosuggestions, zsh-syntax-highlighting, and a new **"Zsh plugins" page** to pick oh-my-zsh plugins |
 | Browser | Firefox + language pack | **Zen**, set as the default browser |
-| Extra repos | – | **[cidercollective]** (Cider) and **[qdrnt]** (prebuilt AUR packages, rebuilt weekly), with their signing keys bundled |
+| Extra repos | – | **[cidercollective]** (Cider) and **[qdrnt]** (prebuilt AUR packages, updated daily), with their signing keys bundled |
 | Groups | No `docker` or `libvirt` setup | User is added to **`docker`**, **`libvirt`** and **`kvm`** |
 | Multilib | Enabled | Enabled, and **re-checked** after install |
 | Kernels | `linux-cachyos`, `linux-cachyos-lts` | Same, plus the CachyOS-signed **Easy Anti-Cheat kernel** (`linux-cachyos-eac`), the **default boot entry** (systemd-boot, Limine, rEFInd on UEFI) |
