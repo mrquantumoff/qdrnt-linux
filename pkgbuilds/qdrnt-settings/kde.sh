@@ -102,9 +102,9 @@ INI
     if has_pkg kwin-effects-better-blur-dx; then
         plugins+=("better_blur_dxEnabled=true" "blurEnabled=false")
         blur=("[Effect-better-blur-dx]" "BlurDecorations=true" "BlurDocks=true" "BlurMenus=true"
-              "BlurStrength=9" "Brightness=70" "Saturation=160" "ForceContrastParams=true"
-              "RefractionStrength=12" "RefractionEdgeSize=20" "RefractionCornerRadius=20"
-              "CornerRadius=16" "NoiseStrength=4" 'WindowClasses=zen\nkwi\nkonsole\ncider')
+              "BlurStrength=9" "Saturation=215" "Contrast=128" "Brightness=96" "ForceContrastParams=true"
+              "RefractionStrength=0"
+              "CornerRadius=16" "NoiseStrength=0" 'WindowClasses=zen\nkwi\nkonsole\ncider')
     fi
     if ! $glass && has_pkg kwin-effect-rounded-corners-git; then
         plugins+=("kwin4_effect_shapecornersEnabled=true")
