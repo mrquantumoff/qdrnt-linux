@@ -100,18 +100,13 @@ INI
     # --- kwinrc: effects, borders, Meta opens KRunner ---
     local plugins=() blur=() corners=()
     if has_pkg kwin-effects-better-blur-dx; then
-        plugins+=("better_blur_dxEnabled=true" "blurEnabled=false")
+        plugins+=("better_blur_dxEnabled=true")
+        # Until it is rebuilt for a new KWin, KWin's own blur stands in.
+        [[ "$(effect_kwin kwin-effects-better-blur-dx)" != "$(kwin_version)" ]] || plugins+=("blurEnabled=false")
         blur=("[Effect-better-blur-dx]" "BlurDecorations=true" "BlurDocks=true" "BlurMenus=true"
               "BlurStrength=9" "Saturation=215" "Contrast=128" "Brightness=96" "ForceContrastParams=true"
               "RefractionStrength=0"
               "CornerRadius=16" "NoiseStrength=0" 'WindowClasses=zen\nkwi\nkonsole\ncider')
-    fi
-    if has_pkg kwin-effects-qdrnt; then
-        # KWin's effects that animate the same windows, or dim a dialog's parent.
-        plugins+=("qdrnt_veilEnabled=true" "qdrnt_motionEnabled=true" "qdrnt_gesturesEnabled=true"
-                  "slidingpopupsEnabled=false" "fadingpopupsEnabled=false" "scaleEnabled=false"
-                  "squashEnabled=false" "magiclampEnabled=false" "maximizeEnabled=false"
-                  "dialogparentEnabled=false")
     fi
     if ! $glass && has_pkg kwin-effect-rounded-corners-git; then
         plugins+=("kwin4_effect_shapecornersEnabled=true")

@@ -5,8 +5,8 @@
 # and at boot.
 set -u
 
-root="${QDRNT_ROOT:-}" # only set by test-kwin-effects.sh
-header="$root/usr/include/kwin/config-kwin.h"
+# shellcheck source=pkgbuilds/qdrnt-settings/kwin.sh
+source "$(dirname "$(realpath "$0")")/kwin.sh"
 failed="$root/var/lib/qdrnt/kwin-effects.failed"
 # The effects of the qdrnt Glass theme. qdrnt-plasma ships their source, and they
 # are installed along with it, once: they stay away when removed.
@@ -22,17 +22,11 @@ for ((i = 0; i < 360; i++)); do
     sleep 5
 done
 
-[[ -r "$header" ]] || exit 0
-kwin="$(sed -n 's/^#define KWIN_PLUGIN_VERSION_STRING "\(.*\)"/\1/p' "$header")"
-[[ -n "$kwin" ]] || { log "no KWin version in $header"; exit 1; }
+[[ -r "$root/usr/include/kwin/config-kwin.h" ]] || exit 0
+kwin="$(kwin_version)"
+[[ -n "$kwin" ]] || { log "no KWin version in its headers"; exit 1; }
 
 has_pkg() { pacman -Qq "$1" &>/dev/null; }
-
-# built_for <package>: the KWin version in the plugin's metadata
-built_for() {
-    pacman -Qlq "$1" | grep '/kwin/effects/plugins/.*\.so$' \
-        | xargs -r grep -ahoP 'org\.kde\.kwin\.EffectPluginFactory\K[0-9.]+' | head -n1
-}
 
 # The version a build would have now. It names the source's version and KWin's.
 glass_version() { bash -c 'source "$1" && echo "$pkgver-$pkgrel"' _ "$glass_src/PKGBUILD"; }
@@ -41,7 +35,7 @@ current() {
     if [[ "$1" == "$glass" ]]; then
         [[ "$(pacman -Q "$1" 2>/dev/null)" == "$1 $(glass_version)" ]]
     else
-        [[ "$(built_for "$1")" == "$kwin" ]]
+        [[ "$(effect_kwin "$1")" == "$kwin" ]]
     fi
 }
 

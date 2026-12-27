@@ -14,6 +14,8 @@ has_pkg() { [[ " ${packages[*]} " == *" $1 "* ]]; }
 managed() { install -D /dev/stdin "$tmp$1"; }
 unmanaged() { rm -f "$tmp$1"; }
 once() { :; }
+kwin_version() { echo 6.8.5; }
+effect_kwin() { echo "$built_for"; }
 
 expect_plugins() { # expect_plugins <what> <wanted keys, sorted>
     local actual
@@ -25,6 +27,7 @@ expect_plugins() { # expect_plugins <what> <wanted keys, sorted>
 
 expect_plugins "leaves KWin's effects alone" ""
 packages=(kwin-effects-better-blur-dx)
+built_for=6.8.5
 expect_plugins "swaps the blur" "better_blur_dx=true blur=false"
-packages=(kwin-effects-qdrnt)
-expect_plugins "swaps the animations" "dialogparent=false fadingpopups=false magiclamp=false maximize=false qdrnt_gestures=true qdrnt_motion=true qdrnt_veil=true scale=false slidingpopups=false squash=false"
+built_for=6.8.4
+expect_plugins "keeps KWin's blur until the other is rebuilt" "better_blur_dx=true"
