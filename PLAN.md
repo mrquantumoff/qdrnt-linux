@@ -37,9 +37,9 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   wallet or file indexing, and KWin takes the keyboard layout from locale1, which
   Calamares sets. The files in `var/lib/qdrnt/done/` tell `qdrnt-settings` to leave
   out its disk maintenance. There is no waywallen, its daemon is a Flatpak.
-- **Dock:** `plasma-layout.js` pins "Install qdrnt"
-  (`/usr/local/share/applications/qdrnt-install.desktop`), which only exists on the
-  ISO, then Zen, Dolphin, kwi, Discover (not on the ISO) and System Settings.
+- **Dock:** pins only the essentials: "Install qdrnt", Zen, Dolphin, kwi and System
+  Settings. `plasma-layout.js` tells the ISO from an installed system, which pins
+  all of its apps, by `/usr/local/share/applications/qdrnt-install.desktop`.
 - **Included:** Zen (no Firefox), zsh with oh-my-zsh (`qdrnt.zsh`, no
   `cachyos-zsh-config`), Fira fonts, and gparted.
 - **Not included:** CUDA, Proton VPN and Proton Mail, the office suites, and

@@ -31,7 +31,7 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 
 | | CachyOS | qdrnt |
 |---|---|---|
-| Desktop | KDE Plasma, CachyOS look | KDE Plasma with **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)**: the same look, top bar and dock as an installed system, with its KWin effects and Better Blur DX |
+| Desktop | KDE Plasma, CachyOS look | KDE Plasma with **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)**: the same look and top bar as an installed system, with its KWin effects and Better Blur DX |
 | Browser | Firefox | **Zen** |
 | Live shell | bash, plus fish config | **zsh**: oh-my-zsh with the **duellj** theme, autosuggestions, syntax highlighting |
 | Fonts | Noto, DejaVu, Liberation… | Same, plus **Fira** (Code, Mono, Sans, Nerd) |
@@ -144,8 +144,7 @@ It sets up, for the packages that are installed:
   Sans / FiraCode Nerd fonts, kwi as the terminal, qdrnt Glass colours in
   Konsole, no window side borders, and Meta opening KRunner. The panel layout is a floating 40 px top bar (pager,
   app menu, centred clock, tray, logout) and a floating dock that moves out of
-  the way of windows (Kickoff on Meta+A, Zen, Dolphin, kwi, Discover and System
-  Settings). The desktop uses the
+  the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the
   waywallen wallpaper (its daemon starts on login) and Better Blur DX, each
   only when it is installed.
 - **Heavier text (`qdrnt-freetype`):** FreeType with stem darkening from

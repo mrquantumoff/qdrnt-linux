@@ -53,9 +53,23 @@ expect_outline "leaves the outline to the effect" "[Common] OutlineEnabled=false
 packages=(qdrnt-plasma)
 expect_outline "draws the outline without the effect" ""
 
-# The dock is for what every new user needs, not for one person's apps
+# The live ISO pins only the essentials, an installed system all of its apps
 layout="$tmp/usr/local/share/plasma/look-and-feel/org.qdrnt.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
-pinned="$(sed -n '/^var LAUNCHERS/,/^\]/s/^ *"\(.*\)\.desktop".*/\1/p' "$layout" | paste -sd' ')"
-wanted="qdrnt-install zen org.kde.dolphin org.kde.kwi org.kde.discover systemsettings"
-[[ "$pinned" == "$wanted" ]] || { echo "FAIL the dock pins '$pinned'" >&2; exit 1; }
-echo "ok   the dock pins only the essentials"
+expect_dock() { # <what> <installed apps> <pinned apps>, "*" for every app but the installer
+    local pinned
+    pinned="$(node -e '
+        const [, file, apps] = process.argv;
+        const code = require("fs").readFileSync(file, "utf8").split("panels()")[0];
+        const has = (id) => apps === "*" ? id !== "qdrnt-install.desktop" : apps.split(" ").includes(id.replace(/\.desktop$/, ""));
+        const pinned = new Function("applicationExists", code + "; return LAUNCHERS")(has);
+        console.log(pinned.map((id) => id.replace(/^applications:|\.desktop$/g, "")).join(" "));
+    ' "$layout" "$2")"
+    [[ "$pinned" == "$3" ]] || { echo "FAIL $1: the dock pins '$pinned'" >&2; exit 1; }
+    echo "ok   $1"
+}
+all="zen org.kde.kwi discord org.telegram.desktop zapfast cider com.spotify.Client steam com.heroicgameslauncher.hgl epic-games-launcher org.kde.discover proton-pass proton.vpn.app.gtk dev.zed.Zed systemsettings org.kde.dolphin"
+expect_dock "an installed system pins all apps" "*" "$all"
+expect_dock "leaves out apps that are not installed" "zen steam org.kde.dolphin" "zen steam org.kde.dolphin"
+expect_dock "the live ISO pins only the essentials" \
+    "qdrnt-install zen org.kde.dolphin org.kde.kwi systemsettings steam discord" \
+    "qdrnt-install zen org.kde.dolphin org.kde.kwi systemsettings"

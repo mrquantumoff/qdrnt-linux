@@ -1,14 +1,35 @@
 // qdrnt layout: a top bar (workspaces, app menu, centred clock, tray, power)
 // and a floating dock at the bottom that moves away from windows.
 
-var LAUNCHERS = [
-    "qdrnt-install.desktop", // the installer, on the live ISO
+var INSTALLED = [
+    "zen.desktop",
+    "org.kde.kwi.desktop",
+    "discord.desktop",
+    "org.telegram.desktop.desktop",
+    "zapfast.desktop",
+    "cider.desktop",
+    "com.spotify.Client.desktop",
+    "steam.desktop",
+    "com.heroicgameslauncher.hgl.desktop",
+    "epic-games-launcher.desktop",
+    "org.kde.discover.desktop",
+    "proton-pass.desktop",
+    "proton.vpn.app.gtk.desktop",
+    "dev.zed.Zed.desktop",
+    "systemsettings.desktop",
+    "org.kde.dolphin.desktop"
+];
+
+// The live ISO, which is the only place with the installer, pins just the essentials
+var LIVE = [
+    "qdrnt-install.desktop",
     "zen.desktop",
     "org.kde.dolphin.desktop",
     "org.kde.kwi.desktop",
-    "org.kde.discover.desktop",
     "systemsettings.desktop"
-].filter(function (id) {
+];
+
+var LAUNCHERS = (applicationExists("qdrnt-install.desktop") ? LIVE : INSTALLED).filter(function (id) {
     return applicationExists(id); // a pinned app that is missing shows as an empty icon
 }).map(function (id) { return "applications:" + id; });
 
