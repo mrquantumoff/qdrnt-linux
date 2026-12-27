@@ -1,11 +1,18 @@
 #!/bin/bash
 # Rebuild the KWin effects that were built for another KWin version. KWin only
 # loads effects made for exactly its own version, so each KWin update turns them
-# off. Runs from qdrnt-kwin-effects.service, after KWin updates and at boot.
+# off. Runs from qdrnt-kwin-effects.service, after KWin and qdrnt-plasma updates
+# and at boot.
 set -u
 
-header=/usr/include/kwin/config-kwin.h
-failed=/var/lib/qdrnt/kwin-effects.failed
+root="${QDRNT_ROOT:-}" # only set by test-kwin-effects.sh
+header="$root/usr/include/kwin/config-kwin.h"
+failed="$root/var/lib/qdrnt/kwin-effects.failed"
+# The effects of the qdrnt Glass theme. qdrnt-plasma ships their source, and they
+# are installed along with it, once: they stay away when removed.
+glass="kwin-effects-qdrnt"
+glass_src="$root/usr/share/qdrnt/kwin-effects"
+glass_done="$root/var/lib/qdrnt/done/$glass"
 
 log() { echo "[kwin-effects] $*"; }
 
@@ -19,36 +26,62 @@ done
 kwin="$(sed -n 's/^#define KWIN_PLUGIN_VERSION_STRING "\(.*\)"/\1/p' "$header")"
 [[ -n "$kwin" ]] || { log "no KWin version in $header"; exit 1; }
 
+has_pkg() { pacman -Qq "$1" &>/dev/null; }
+
 # built_for <package>: the KWin version in the plugin's metadata
 built_for() {
     pacman -Qlq "$1" | grep '/kwin/effects/plugins/.*\.so$' \
         | xargs -r grep -ahoP 'org\.kde\.kwin\.EffectPluginFactory\K[0-9.]+' | head -n1
 }
 
-rc=0
-for pkg in kwin-effects-better-blur-dx kwin-effect-rounded-corners-git; do
-    pacman -Qq "$pkg" &>/dev/null || continue
-    [[ "$(built_for "$pkg")" != "$kwin" ]] || continue
+# The version a build would have now. It names the source's version and KWin's.
+glass_version() { bash -c 'source "$1" && echo "$pkgver-$pkgrel"' _ "$glass_src/PKGBUILD"; }
 
-    # Don't repeat a failed build on every boot: wait for a new AUR commit or KWin.
-    commit="$(git ls-remote "https://aur.archlinux.org/${pkg}.git" HEAD | cut -f1)"
-    [[ -n "$commit" ]] || { log "the AUR is unreachable, retrying on the next boot"; rc=1; continue; }
-    attempt="$pkg $kwin $commit"
+current() {
+    if [[ "$1" == "$glass" ]]; then
+        [[ "$(pacman -Q "$1" 2>/dev/null)" == "$1 $(glass_version)" ]]
+    else
+        [[ "$(built_for "$1")" == "$kwin" ]]
+    fi
+}
+
+rc=0
+for pkg in kwin-effects-better-blur-dx kwin-effect-rounded-corners-git "$glass"; do
+    if [[ "$pkg" == "$glass" ]]; then
+        [[ -d "$glass_src" ]] || continue
+        has_pkg "$pkg" || [[ ! -e "$glass_done" ]] || continue
+    else
+        has_pkg "$pkg" || continue
+    fi
+    current "$pkg" && continue
+
+    # Don't repeat a failed build on every boot: wait for a new source or KWin.
+    if [[ "$pkg" == "$glass" ]]; then
+        base="$glass_src"
+        source_id="$(glass_version)"
+    else
+        base="$pkg"
+        source_id="$(git ls-remote "https://aur.archlinux.org/${pkg}.git" HEAD | cut -f1)"
+        [[ -n "$source_id" ]] || { log "the AUR is unreachable, retrying on the next boot"; rc=1; continue; }
+    fi
+    attempt="$pkg $kwin $source_id"
     if grep -qxF "$attempt" "$failed" 2>/dev/null; then
         log "$pkg does not build for KWin $kwin yet"
         continue
     fi
 
-    log "rebuilding $pkg for KWin $kwin"
-    /usr/lib/qdrnt/aur-install "$pkg" "$pkg"
+    log "building $pkg for KWin $kwin"
+    "$root/usr/lib/qdrnt/aur-install" "$base" "$pkg"
     status=$?
-    if [[ "$(built_for "$pkg")" == "$kwin" ]]; then
+    if current "$pkg"; then
         log "$pkg is ready, it loads on the next login"
     else
-        log "rebuilding $pkg failed"
+        log "building $pkg failed"
         # 0 is a build that still targets another KWin.
         ((status == 0 || status == 3)) && echo "$attempt" >> "$failed"
         rc=1
     fi
 done
+
+if [[ ! -e "$glass_done" ]] && has_pkg "$glass"; then install -D /dev/null "$glass_done"; fi
 exit "$rc"
