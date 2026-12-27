@@ -59,7 +59,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 
 ## Installed system (set in `calamares/`)
 
-- **Desktops:** KDE Plasma (default), COSMIC, or GNOME. All other desktops are
+- **Desktops:** KDE Plasma (default) or COSMIC. All other desktops are
   removed.
 - **Shell:** zsh with oh-my-zsh (`qdrnt.zsh`, `oh-my-zsh-git`,
   `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-completions`, `fzf`,
@@ -164,8 +164,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   builds `kwin-effects-better-blur-dx` and `kwin-effects-qdrnt`. Only without the theme it also builds
   `kwin-effect-rounded-corners-git` in the target as a temporary `qdrnt-aur` user. Make
   dependencies it installs are removed again. Split packages are picked by
-  desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`,
-  `gnome-shell-extension-waywallen` with `gnome-shell`. It also installs
+  desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`. It also installs
   `org.waywallen.waywallen` from Flathub. Only the theme is carried on the ISO.
 - **KDE defaults:** `kde.sh` in `qdrnt-settings` runs when `plasma-workspace` is
   installed. It writes the `org.qdrnt.desktop`

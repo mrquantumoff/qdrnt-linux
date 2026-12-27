@@ -46,7 +46,7 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 
 | | CachyOS | qdrnt |
 |---|---|---|
-| Desktop choices | ~17 desktops and window managers, KDE is the default | **KDE Plasma (default), COSMIC, GNOME** only |
+| Desktop choices | ~17 desktops and window managers, KDE is the default | **KDE Plasma (default)** and **COSMIC** only |
 | Package list | Downloaded from CachyOS's GitHub at install time | **Bundled** with the installer (reproducible) |
 | User shell | fish | **zsh** (also the default for users added later) |
 | sudo | `sudo` | **`sudo-rs`** (the Rust rewrite, same sudoers files) |
@@ -119,8 +119,7 @@ Post-install setup (`qdrnt-setup`):
   the user's Flatpak Spotify) and
   `waywallen-display` from the `[qdrnt]` repo, so pacman keeps them updated;
   if the repo is unavailable they are built from [VAUR](https://github.com/bflycomputer/vaur), the malware-reviewed copy of the AUR, during the install (`audioclock`, qdrnt's own app, from the AUR). The waywallen plugin matches the
-  desktop: `plasma-wallpaper-waywallen` on KDE,
-  `gnome-shell-extension-waywallen` on GNOME, the layer-shell display on
+  desktop: `plasma-wallpaper-waywallen` on KDE, the layer-shell display on
   COSMIC. On KDE it also installs the `qdrnt-plasma` theme and
   builds the `kwin-effects-better-blur-dx` and `kwin-effects-qdrnt` KWin effects. The waywallen daemon comes
   from Flathub. A failed build is skipped.

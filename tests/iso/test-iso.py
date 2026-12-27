@@ -292,7 +292,7 @@ def save(machine, source, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("iso", type=pathlib.Path)
-    parser.add_argument("--desktop", default="KDE-Desktop", choices=["Cosmic", "KDE-Desktop", "GNOME-Desktop"])
+    parser.add_argument("--desktop", default="KDE-Desktop", choices=["Cosmic", "KDE-Desktop"])
     parser.add_argument("--bootloader", default="limine", choices=["limine", "systemd-boot"])
     parser.add_argument("--group", action="append", default=[], help="another netinstall group to install")
     parser.add_argument("--out", type=pathlib.Path, default=pathlib.Path("iso-test"))
