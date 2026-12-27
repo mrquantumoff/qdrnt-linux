@@ -52,3 +52,10 @@ packages=(qdrnt-plasma kwin-effect-rounded-corners-git)
 expect_outline "leaves the outline to the effect" "[Common] OutlineEnabled=false"
 packages=(qdrnt-plasma)
 expect_outline "draws the outline without the effect" ""
+
+# The dock is for what every new user needs, not for one person's apps
+layout="$tmp/usr/local/share/plasma/look-and-feel/org.qdrnt.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
+pinned="$(sed -n '/^var LAUNCHERS/,/^\]/s/^ *"\(.*\)\.desktop".*/\1/p' "$layout" | paste -sd' ')"
+wanted="qdrnt-install zen org.kde.dolphin org.kde.kwi org.kde.discover systemsettings"
+[[ "$pinned" == "$wanted" ]] || { echo "FAIL the dock pins '$pinned'" >&2; exit 1; }
+echo "ok   the dock pins only the essentials"

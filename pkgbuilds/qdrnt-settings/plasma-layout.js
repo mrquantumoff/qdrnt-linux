@@ -2,22 +2,12 @@
 // and a floating dock at the bottom that moves away from windows.
 
 var LAUNCHERS = [
+    "qdrnt-install.desktop", // the installer, on the live ISO
     "zen.desktop",
+    "org.kde.dolphin.desktop",
     "org.kde.kwi.desktop",
-    "discord.desktop",
-    "org.telegram.desktop.desktop",
-    "zapfast.desktop",
-    "cider.desktop",
-    "com.spotify.Client.desktop",
-    "steam.desktop",
-    "com.heroicgameslauncher.hgl.desktop",
-    "epic-games-launcher.desktop",
     "org.kde.discover.desktop",
-    "proton-pass.desktop",
-    "proton.vpn.app.gtk.desktop",
-    "dev.zed.Zed.desktop",
-    "systemsettings.desktop",
-    "org.kde.dolphin.desktop"
+    "systemsettings.desktop"
 ].filter(function (id) {
     return applicationExists(id); // a pinned app that is missing shows as an empty icon
 }).map(function (id) { return "applications:" + id; });
