@@ -6,7 +6,7 @@
 # and clearstem's (0004) for it. scripts/check-packages.py fails until then.
 pkgname=qdrnt-freetype
 pkgver=2.15.0
-pkgrel=1
+pkgrel=2
 pkgdesc="FreeType with macOS-like stem darkening, used instead of the stock library"
 arch=(x86_64)
 url="https://github.com/aurora-silicon/clearstem"

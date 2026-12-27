@@ -147,7 +147,8 @@ It sets up, for the packages that are installed:
 - **Heavier text (`qdrnt-freetype`):** FreeType with stem darkening from
   [clearstem](https://github.com/aurora-silicon/clearstem), so text looks closer to macOS.
   It is loaded instead of the stock library while both are the same version, and
-  `freetype2` stays installed. To turn it off, run
+  `freetype2` stays installed. KDE's Qt Quick apps, such as System Settings, only get
+  it at 100% scale. To turn it off, run
   `sudo mkdir -p /etc/environment.d && sudo ln -s /dev/null /etc/environment.d/10-qdrnt-freetype.conf`
   and log in again.
 - **Everything else:** the zsh config, Zen as the default browser, the MangoHud
