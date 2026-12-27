@@ -1,0 +1,284 @@
+clearstem's macOS mode: thickens text by the widths measured on macOS 15.8.3, at all
+sizes. Off unless CLEARSTEM_MODE=macos is set. CLEARSTEM_SMOOTHING=0..2 sets the strength.
+
+From https://github.com/aurora-silicon/clearstem/pull/13 (a draft, commit 64eeb4c),
+without an include that 0005 already adds, and with auto-hinted text (slight hinting, the
+default in Flatpaks and for new qdrnt users) thickened sideways instead of not at all. Its Cairo, GTK and Firefox patches, which
+thicken light text more than dark text, are not used.
+
+diff --git i/include/freetype/freetype.h w/include/freetype/freetype.h
+index 0a330c7..5a47f8d 100644
+--- i/include/freetype/freetype.h
++++ w/include/freetype/freetype.h
+@@ -3232,6 +3232,11 @@ FT_BEGIN_HEADER
+                  FT_UInt   glyph_index,
+                  FT_Int32  load_flags );
+ 
++  /* Experimental Clearstem extension. Linear Rec.709 foreground bucket
++   * 0..4. Values over 4 request uncompensated design outlines. */
++  FT_EXPORT( FT_Error )
++  FT_Clearstem_Load_Glyph( FT_Face, FT_UInt, FT_Int32, FT_UInt );
++
+ 
+   /**************************************************************************
+    *
+diff --git i/include/freetype/internal/ftobjs.h w/include/freetype/internal/ftobjs.h
+index 3bb82ed..9eb3eaf 100644
+--- i/include/freetype/internal/ftobjs.h
++++ w/include/freetype/internal/ftobjs.h
+@@ -927,6 +927,8 @@ FT_BEGIN_HEADER
+ 
+     FT_Int             refcount;
+ 
++    /* Negative disables the experimental path, zero is exact passthrough. */
++    FT_Int             clearstem_macos;
+   } FT_LibraryRec;
+ 
+ 
+diff --git i/src/autofit/afloader.c w/src/autofit/afloader.c
+index 8ac7b53..f7de7e1 100644
+--- i/src/autofit/afloader.c
++++ w/src/autofit/afloader.c
+@@ -363,7 +363,8 @@
+      */
+ 
+     /* stem darkening only works well in `light' mode */
+-    if ( scaler.render_mode == FT_RENDER_MODE_LIGHT    &&
++    if ( face->glyph->library->clearstem_macos < 0 &&
++         scaler.render_mode == FT_RENDER_MODE_LIGHT    &&
+          ( !face->internal->no_stem_darkening        ||
+            ( face->internal->no_stem_darkening < 0 &&
+              !module->no_stem_darkening            ) ) )
+diff --git i/src/base/ftobjs.c w/src/base/ftobjs.c
+index 3017625..0198e68 100644
+--- i/src/base/ftobjs.c
++++ w/src/base/ftobjs.c
+@@ -940,12 +940,135 @@
+ #endif /* GRID_FIT_METRICS */
+ 
+ 
++  /* PR #10 measures effective *total* width changes. FT halves
++   * embolden strength internally, so round each edge independently
++   * in 26.6 and recenter. Keep the original logical advances. */
++  static void
++  clearstem_macos_outline( FT_GlyphSlot slot, FT_Int32 flags,
++                           FT_UInt bucket, FT_Int strength,
++                           FT_Bool autohint )
++  {
++    FT_Face           face = slot->face;
++    FT_Outline*       o    = &slot->outline;
++    FT_Glyph_Metrics* m    = &slot->metrics;
++    FT_BBox           box;
++    FT_Pos            dx, dy;
++    double            slope, x, y, factor, mx = 1, my = 1;
++    FT_Int            i, first;
++
++
++    /* Some clients request FT_LOAD_COLOR even for plain Inter. Guard
++     * actual color faces and non-outline slots, including strikes. */
++    if ( !strength || bucket > 4 ||
++         slot->format != FT_GLYPH_FORMAT_OUTLINE || o->n_points <= 0 ||
++         !FT_IS_SCALABLE( face ) || FT_HAS_COLOR( face ) ||
++         face->internal->no_stem_darkening > 0 ||
++         ( flags & ( FT_LOAD_MONOCHROME | FT_LOAD_NO_SCALE |
++                     FT_LOAD_NO_RECURSE | FT_LOAD_ADVANCE_ONLY ) ) ||
++         FT_LOAD_TARGET_MODE( flags ) == FT_RENDER_MODE_MONO )
++      return;
++
++    /* Bitmap strikes already bypass this path. Preserve known pixel
++     * outlines (including antialiased curves) and explicit face opt-outs. */
++    if ( face->family_name &&
++         ( !ft_strncmp( face->family_name, "Unbroken", 8 ) ||
++           !ft_strncmp( face->family_name, "Synthetic Pixel", 15 ) ||
++           !ft_strcmp( face->family_name, "CozetteVector" ) ||
++           !ft_strcmp( face->family_name, "unscii" ) ||
++           !ft_strcmp( face->family_name, "Terminus (TTF)" ) ) )
++      return;
++
++    /* Size metrics retain fractional requested ppem; x_ppem and y_ppem
++     * alone round it away. These are raster pixels, not logical points. */
++    /* Qt can pass 13 ppem plus a 1.75x FT_Set_Transform, while other
++     * clients request 22.75 directly. Evaluate the cap at the raster
++     * scale and convert the offset back to pre-transform units once. */
++    if ( !( flags & FT_LOAD_IGNORE_TRANSFORM ) &&
++         ( face->internal->transform_flags & 1 ) )
++    {
++      FT_Matrix* mat = &face->internal->transform_matrix;
++      FT_Vector  vx = { mat->xx, mat->yx };
++      FT_Vector  vy = { mat->xy, mat->yy };
++
++
++      mx = FT_Vector_Length( &vx ) / 65536.0;
++      my = FT_Vector_Length( &vy ) / 65536.0;
++      if ( mx <= 0 || my <= 0 )
++        return;
++    }
++    slope = 0.01176 + 0.02084 * bucket / 4.0;
++    x = face->size->metrics.x_scale * (double)face->units_per_EM / 4194304.0;
++    y = face->size->metrics.y_scale * (double)face->units_per_EM / 4194304.0;
++    factor = strength / 1000.0;
++    x = FT_MIN( 0.603 / mx, x * slope ) * factor;
++    y = FT_MIN( 0.603 / my, y * slope ) * factor;
++
++    /* Limit closure of small interior contours. A box is only a proxy
++     * for a counter. Do not penalize every bold face or large size. */
++    if ( o->n_contours > 1 )
++    {
++      double limit = o->n_contours >= 8 ? 0.5 : 1.0;
++
++
++      for ( first = 0, i = 0; i < o->n_contours; i++ )
++      {
++        FT_Int  end = o->contours[i];
++        FT_Int  j;
++        FT_Pos  xmin, xmax, ymin, ymax;
++        double  span;
++
++
++        xmin = xmax = o->points[first].x;
++        ymin = ymax = o->points[first].y;
++        for ( j = first + 1; j <= end; j++ )
++        {
++          xmin = FT_MIN( xmin, o->points[j].x );
++          xmax = FT_MAX( xmax, o->points[j].x );
++          ymin = FT_MIN( ymin, o->points[j].y );
++          ymax = FT_MAX( ymax, o->points[j].y );
++        }
++        span = FT_MIN( ( (double)xmax - xmin ) * mx,
++                       ( (double)ymax - ymin ) * my );
++        if ( span > 0 )
++          limit = FT_MIN( limit, span / 160.0 );
++        first = end + 1;
++      }
++      x *= limit;
++      y *= limit;
++    }
++
++    dx = (FT_Pos)( x * 32 + 0.5 );
++    /* the auto-hinter has aligned horizontal stems to pixels */
++    dy = autohint ? 0 : (FT_Pos)( y * 32 + 0.5 );
++    if ( !( dx || dy ) || FT_Outline_EmboldenXY( o, 2 * dx, 2 * dy ) )
++      return;
++    FT_Outline_Translate( o, -dx, -dy );
++    FT_Outline_Get_CBox( o, &box );
++    m->vertBearingX = ADD_LONG( m->vertBearingX, SUB_LONG( box.xMin, m->horiBearingX ) );
++    m->vertBearingY = ADD_LONG( m->vertBearingY, SUB_LONG( m->horiBearingY, box.yMax ) );
++    m->horiBearingX = box.xMin;
++    m->horiBearingY = box.yMax;
++    m->width = SUB_LONG( box.xMax, box.xMin );
++    m->height = SUB_LONG( box.yMax, box.yMin );
++  }
++
++
+   /* documentation is in freetype.h */
+ 
+   FT_EXPORT_DEF( FT_Error )
+   FT_Load_Glyph( FT_Face   face,
+                  FT_UInt   glyph_index,
+                  FT_Int32  load_flags )
++  {
++    return FT_Clearstem_Load_Glyph( face, glyph_index, load_flags, 0 );
++  }
++
++
++  FT_EXPORT_DEF( FT_Error )
++  FT_Clearstem_Load_Glyph( FT_Face   face,
++                           FT_UInt   glyph_index,
++                           FT_Int32  load_flags,
++                           FT_UInt   bucket )
+   {
+     FT_Error      error;
+     FT_Driver     driver;
+@@ -1153,6 +1276,10 @@
+     }
+ 
+   Load_Ok:
++    if ( !error && library->clearstem_macos >= 0 )
++      clearstem_macos_outline( slot, load_flags, bucket,
++                               library->clearstem_macos, autohint );
++
+     /* compute the advance */
+     if ( load_flags & FT_LOAD_VERTICAL_LAYOUT )
+     {
+@@ -5560,6 +5687,41 @@
+ 
+     library->memory = memory;
+ 
++    library->clearstem_macos = -1;
++#ifdef FT_CONFIG_OPTION_ENVIRONMENT_PROPERTIES
++    {
++      const char* mode = ft_getenv( "CLEARSTEM_MODE" );
++
++
++      if ( mode && !ft_strcmp( mode, "macos" ) )
++      {
++        const char* p = ft_getenv( "CLEARSTEM_SMOOTHING" );
++
++
++        library->clearstem_macos = 1000;
++        /* Fixed point, independent of locale. Accept 0..2, up to
++         * three decimal places. Invalid input retains unit strength. */
++        if ( p && *p >= '0' && *p <= '2' )
++        {
++          FT_Int strength = ( *p++ - '0' ) * 1000;
++          FT_Int place = 100;
++
++
++          if ( *p == '.' && p[1] >= '0' && p[1] <= '9' )
++          {
++            p++;
++            while ( place && *p >= '0' && *p <= '9' )
++            {
++              strength += ( *p++ - '0' ) * place;
++              place /= 10;
++            }
++          }
++          if ( !*p && strength <= 2000 )
++            library->clearstem_macos = strength;
++        }
++      }
++    }
++#endif
+     library->version_major = FREETYPE_MAJOR;
+     library->version_minor = FREETYPE_MINOR;
+     library->version_patch = FREETYPE_PATCH;
+diff --git i/src/psaux/psft.c w/src/psaux/psft.c
+index 5bd7a36..79a2725 100644
+--- i/src/psaux/psft.c
++++ w/src/psaux/psft.c
+@@ -405,7 +405,8 @@
+       font->renderingFlags = 0;
+       if ( hinted )
+         font->renderingFlags |= CF2_FlagsHinted;
+-      if ( scaled && ( !no_stem_darkening_font        ||
++      if ( scaled && builder->face->glyph->library->clearstem_macos < 0 &&
++           ( !no_stem_darkening_font        ||
+                        ( no_stem_darkening_font < 0 &&
+                          !no_stem_darkening_driver  ) ) )
+         font->renderingFlags |= CF2_FlagsDarkened;
+diff --git i/src/smooth/ftsmooth.c w/src/smooth/ftsmooth.c
+index d411378..05b85f3 100644
+--- i/src/smooth/ftsmooth.c
++++ w/src/smooth/ftsmooth.c
+@@ -853,6 +853,7 @@
+            bitmap->buffer &&
+            bitmap->rows > 0 &&
+            bitmap->width > 0 &&
++           slot->library->clearstem_macos < 0 &&
+            ft_clearstem_gamma_init() == 2 )
+       {
+         FT_ULong  stride = (FT_ULong)( bitmap->pitch < 0 ? -bitmap->pitch
+diff --git i/src/truetype/ttgload.c w/src/truetype/ttgload.c
+index 1530348..2ef36e5 100644
+--- i/src/truetype/ttgload.c
++++ w/src/truetype/ttgload.c
+@@ -3036,7 +3036,8 @@
+ 
+ #endif /* TT_USE_BYTECODE_INTERPRETER */
+ 
+-      tt_apply_stem_darkening( &loader, load_flags );
++      if ( glyph->library->clearstem_macos < 0 )
++        tt_apply_stem_darkening( &loader, load_flags );
+       error = compute_glyph_metrics( &loader, glyph_index );
+     }
+ 

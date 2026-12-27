@@ -3,10 +3,10 @@
 # replacing the freetype2 package: that would make pacman ask about a conflict,
 # which fails unattended updates. See `select` for when it is used.
 # To update, follow the version of freetype2 in Arch and take its patches (0001-0003)
-# and clearstem's (0004) for it. 0005 is ours. scripts/check-packages.py fails until then.
+# and clearstem's (0004) for it. 0005 is ours, 0006 is from a draft of clearstem. scripts/check-packages.py fails until then.
 pkgname=qdrnt-freetype
 pkgver=2.15.0
-pkgrel=5
+pkgrel=6
 pkgdesc="FreeType with macOS-like stem darkening, used instead of the stock library"
 arch=(x86_64)
 url="https://github.com/aurora-silicon/clearstem"
@@ -21,6 +21,7 @@ source=("https://download-mirror.savannah.gnu.org/releases/freetype/freetype-$pk
         # clearstem 3c700d18aac00a16e5749bd82a0d1330164ec763
         0004-clearstem-stem-darkening-and-gamma.patch
         0005-Darken-for-the-transformed-size.patch
+        0006-clearstem-macos-mode.patch
         LICENSE.clearstem)
 sha256sums=('93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5'
             '5d8dc169e7f32391497ca29e253548bbe87999e1cebddcef3e87c4be63e8f82a'
@@ -28,6 +29,7 @@ sha256sums=('93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5'
             '8d25c4d40d08eea74ed796224b8a89a4be913c1868b2a169ab46a3d8875c14ff'
             '2a25dc05192e8618a8342319b27a92d850e92dee3854ae701b23812af383134c'
             '93a91c97e71df8179c41a7cd4a940f547391d439add28740453534588ea4d7a3'
+            '31e3d56a96a422952a3883ef45a8c6997cb090663708a07ea61b789f31bd6377'
             'fb2f0906bdee77b91f28cec6d1bbf8792c176b027436f702d8e4d0233e620fe9')
 
 prepare() {

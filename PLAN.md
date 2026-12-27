@@ -124,8 +124,12 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   `select` links it in `/var/lib/flatpak/extension`, unless the user has one of their own.
   It can be newer or older than the runtime's FreeType.
   Qt Quick draws text from distance fields when the screen is scaled, so FreeType's darkening
-  is lost. `QT_DF_*` lowers the threshold at small sizes instead. The values were fitted to the
-  ink of darkened text at the same physical size (Inter, 8 to 18 pt at 1.75x).
+  is lost. `QT_DF_*` lowers the threshold instead. The values were fitted to the ink of
+  FreeType's text at the same physical size (Inter, 8 to 36 pt at 1x and 1.75x), and have to be
+  fitted again when the curve changes.
+  `0006-clearstem-macos-mode.patch` is the FreeType part of a clearstem draft
+  (https://github.com/aurora-silicon/clearstem/pull/13), turned on by `CLEARSTEM_MODE=macos`.
+  Its Cairo and GTK parts are left out, as they need our own builds of both.
   Qt Widgets apps do use FreeType, with the unscaled size and the display scale as a transform.
   `0005-Darken-for-the-transformed-size.patch` darkens for the product of both, else their text
   gets too heavy.

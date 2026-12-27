@@ -149,6 +149,7 @@ It sets up, for the packages that are installed:
   only when it is installed.
 - **Heavier text (`qdrnt-freetype`):** FreeType with stem darkening from
   [clearstem](https://github.com/aurora-silicon/clearstem), so text looks closer to macOS.
+  It is as thick as measured there, at all sizes, but light text gets no extra weight as it does on macOS.
   It is loaded instead of the stock library while both are the same version, and
   `freetype2` stays installed. Flatpaks load it too, and Qt Quick apps such as System
   Settings get the same weight at scales other than 100% from Qt's own settings.
