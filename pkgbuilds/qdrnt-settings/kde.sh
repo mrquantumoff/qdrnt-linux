@@ -106,6 +106,13 @@ INI
               "RefractionStrength=0"
               "CornerRadius=16" "NoiseStrength=0" 'WindowClasses=zen\nkwi\nkonsole\ncider')
     fi
+    if has_pkg kwin-effects-qdrnt; then
+        # KWin's effects that animate the same windows, or dim a dialog's parent.
+        plugins+=("qdrnt_veilEnabled=true" "qdrnt_motionEnabled=true" "qdrnt_gesturesEnabled=true"
+                  "slidingpopupsEnabled=false" "fadingpopupsEnabled=false" "scaleEnabled=false"
+                  "squashEnabled=false" "magiclampEnabled=false" "maximizeEnabled=false"
+                  "dialogparentEnabled=false")
+    fi
     if ! $glass && has_pkg kwin-effect-rounded-corners-git; then
         plugins+=("kwin4_effect_shapecornersEnabled=true")
         corners=("[Round-Corners]" "ActiveOutlinePalette=0" "ActiveOutlineUseCustom=false"
