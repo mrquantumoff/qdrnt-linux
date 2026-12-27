@@ -63,8 +63,9 @@ check "Spicetify is set up" grep -q "^current_theme *= marketplace" "/home/$user
 
 if [[ "$desktop" == KDE-Desktop ]]; then
     check "qdrnt Glass is installed" has_pkg qdrnt-plasma
-    check "Better Blur matches KWin" kwin_effect_current
+    check "the KWin effects match KWin" kwin_effect_current
     check "Better Blur is on by default" grep -q '^better_blur_dxEnabled=true' /etc/xdg/kwinrc
+    check "the qdrnt Glass effects are installed" has_pkg kwin-effects-qdrnt
     check "waywallen starts on login" test -e /etc/xdg/autostart/org.waywallen.waywallen.desktop
     check "Glass is the default look" grep -q '^ColorScheme=QdrntGlass' /etc/xdg/kdeglobals
 fi

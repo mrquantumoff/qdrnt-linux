@@ -7,6 +7,8 @@ set -u
 share=/usr/share/qdrnt
 # shellcheck source=pkgbuilds/qdrnt-settings/managed.sh
 source /usr/lib/qdrnt/managed.sh
+# shellcheck source=pkgbuilds/qdrnt-settings/kwin.sh
+source /usr/lib/qdrnt/kwin.sh
 # shellcheck source=pkgbuilds/qdrnt-settings/kde.sh
 source /usr/lib/qdrnt/kde.sh
 

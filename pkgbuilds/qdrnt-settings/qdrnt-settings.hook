@@ -12,6 +12,7 @@ Operation = Remove
 Type = Package
 Target = qdrnt-plasma
 Target = plasma-workspace
+Target = kwin
 Target = plasma-wallpaper-waywallen
 Target = kwin-effects-better-blur-dx
 Target = kwin-effect-rounded-corners-git

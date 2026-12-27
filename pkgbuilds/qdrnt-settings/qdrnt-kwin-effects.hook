@@ -3,6 +3,13 @@ Operation = Upgrade
 Type = Package
 Target = kwin
 
+# It ships the source of kwin-effects-qdrnt.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = qdrnt-plasma
+
 [Action]
 Description = Rebuilding KWin effects in the background...
 When = PostTransaction

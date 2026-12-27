@@ -103,7 +103,15 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 - **KWin effects:** `/usr/lib/qdrnt/kwin-effects` compares the KWin version in
   the effect's plugin metadata with the installed one, and rebuilds the effect
   with `/usr/lib/qdrnt/aur-install`. A build that fails is not tried again until
-  KWin or the VAUR package changes.
+  KWin or the VAUR package changes. `kwin-effects-qdrnt`, the effects of qdrnt
+  Glass, is built from `/usr/share/qdrnt/kwin-effects` in `qdrnt-plasma`; its
+  version names the theme's and KWin's, and a change of either rebuilds it. It is
+  installed with the theme once, and stays away when removed. KWin's own effects
+  are never turned off for it in `kwinrc`: `qdrnt_motion` and `qdrnt_veil` unload
+  them while they run, so they are back whenever ours do not load. `blurEnabled`
+  is only `false` while Better Blur is built for the installed KWin. `qdrnt-plasma`
+  itself is published again for each Qt version, with the version in its
+  `pkgrel`.
 - **The `qdrnt-setup` post-install script:**
   - Enables `docker.socket` and adds the user to the `docker` group. The group
     is also created up front in `users.conf`.
@@ -134,7 +142,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's
   Flatpak Spotify), `waywallen-display`. When `kwin` is
   installed it installs `qdrnt-plasma` from `[qdrnt]`, or else the copy on the ISO, and always
-  builds `kwin-effects-better-blur-dx`. Only without the theme it also builds
+  builds `kwin-effects-better-blur-dx` and `kwin-effects-qdrnt`. Only without the theme it also builds
   `kwin-effect-rounded-corners-git` in the target as a temporary `qdrnt-aur` user. Make
   dependencies it installs are removed again. Split packages are picked by
   desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`,
