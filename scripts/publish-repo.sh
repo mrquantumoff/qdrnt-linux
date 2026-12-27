@@ -236,6 +236,27 @@ quadrant-preview-bin render_quadrant_preview
 soloveyko-gpu render_soloveyko
 EOF
 
+# newest_kwin_everywhere: whether no CachyOS repo still has an older KWin than the one
+# here, which is Arch's. They rebuild it on their own. Effects for a KWin that a
+# computer can't get yet would replace working ones there at every update; for one that
+# the repo has no effects for, qdrnt-settings builds them. Fails with 2 if that can't be told.
+newest_kwin_everywhere() {
+    local ours db version repo
+    ours="$(LC_ALL=C pacman -Si kwin | sed -n 's/^Version *: \(.*\)-.*/\1/p;T;q')"
+    [[ -n "$ours" ]] || return 2
+    for repo in x86_64_v3/cachyos-extra-v3 x86_64_v4/cachyos-extra-v4 x86_64_v4/cachyos-extra-znver4; do
+        db="$build_workdir/${repo##*/}.db"
+        curl --fail --silent --show-error --location --retry 3 -o "$db" \
+            "https://mirror.cachyos.org/repo/$repo/${repo##*/}.db" || return 2
+        version="$(bsdtar -tf "$db" | sed -n 's|^kwin-\([0-9][^-]*\)-[^-]*/$|\1|p')" || return 2
+        # Without a KWin of its own, the repo leaves it to Arch's.
+        if [[ -n "$version" ]] && (($(vercmp "$version" "$ours") < 0)); then
+            echo "    ${repo##*/} still has KWin $version, not $ours"
+            return 1
+        fi
+    done
+}
+
 pending=()
 state_changed=0
 declare -A prints=()
@@ -246,6 +267,11 @@ for dir in "${sources[@]}"; do
         failed+=("$name")
     elif [[ "${prints[$name]}" == "${built[$name]:-}" ]]; then
         echo "    $name is up to date"
+    elif [[ "$name" == kwin-effects-qdrnt && "$published" == *"$name-"* ]] \
+        && { rc=0; newest_kwin_everywhere || rc=$?; ((rc)); }; then
+        # The next run looks again.
+        echo "    $name waits, keeping the published version"
+        ((rc == 1)) || failed+=("$name")
     elif version_published "$dir" "$name"; then
         echo "    $name changed, but its version is already published"
         built[$name]="${prints[$name]}"

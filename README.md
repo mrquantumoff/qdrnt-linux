@@ -162,7 +162,7 @@ It sets up, for the packages that are installed:
   if you disable it. A failing drive shows up in `journalctl -u smartd`.
 - **KWin effects after updates:** KWin only loads effects built for its exact
   version. `[qdrnt]` has those of qdrnt Glass (`kwin-effects-qdrnt`) for each KWin
-  within a day. After each KWin update, `qdrnt-kwin-effects.service` rebuilds
+  within a day of all CachyOS repos having it. After each KWin update, `qdrnt-kwin-effects.service` rebuilds
   Better Blur (from VAUR) in the background, and `kwin-effects-qdrnt` too if the
   repo is behind. Log out and in once to load them. Until they are
   rebuilt, KWin's own blur and animations stand in. To turn the rebuilds off, run

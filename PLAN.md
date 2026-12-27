@@ -125,7 +125,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   KWin or the VAUR package changes. `kwin-effects-qdrnt`, the effects of qdrnt
   Glass, is a package of `[qdrnt]` that `qdrnt-plasma` depends on. It has the
   theme's version, and KWin's in its `pkgrel`: the repo publishes it again for each
-  KWin. Only while the repo has none for the installed KWin is it built here, from
+  KWin, once all of CachyOS's repos have that KWin, so it is never ahead of a computer. Only while the repo has none for the installed KWin is it built here, from
   `/usr/share/qdrnt/kwin-effects` in `qdrnt-plasma`. KWin's own effects
   are never turned off for it in `kwinrc`: `qdrnt_motion` and `qdrnt_veil` unload
   them while they run, so they are back whenever ours do not load. `blurEnabled`
