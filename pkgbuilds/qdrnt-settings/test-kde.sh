@@ -36,7 +36,7 @@ expect_plugins "keeps KWin's blur until the other is rebuilt" "better_blur_dx=tr
 expect_outline() { # expect_outline <what> <contents of qdrntrc>
     kde_defaults 2>/dev/null
     local actual
-    actual="$(cat "$tmp/etc/xdg/qdrntrc" 2>/dev/null | paste -sd' ')"
+    actual="$( (cat "$tmp/etc/xdg/qdrntrc" 2>/dev/null || :) | paste -sd' ')"
     [[ "$2" == "$actual" ]] || { echo "FAIL $1: wanted '$2', got '$actual'" >&2; exit 1; }
     echo "ok   $1"
 }
