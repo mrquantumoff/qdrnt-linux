@@ -6,7 +6,7 @@
 # and clearstem's (0004) for it. 0005 is ours, 0006 is from a draft of clearstem. scripts/check-packages.py fails until then.
 pkgname=qdrnt-freetype
 pkgver=2.15.0
-pkgrel=6
+pkgrel=7
 pkgdesc="FreeType with macOS-like stem darkening, used instead of the stock library"
 arch=(x86_64)
 url="https://github.com/aurora-silicon/clearstem"
@@ -28,7 +28,7 @@ sha256sums=('93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5'
             'debdf00902ff6beb83be6f88952f5acd92e2c800896b9e8b617de4800dbf4909'
             '8d25c4d40d08eea74ed796224b8a89a4be913c1868b2a169ab46a3d8875c14ff'
             '2a25dc05192e8618a8342319b27a92d850e92dee3854ae701b23812af383134c'
-            '93a91c97e71df8179c41a7cd4a940f547391d439add28740453534588ea4d7a3'
+            '2b3af3401eaa973aad398774790cab71ee9567bdff1c8095307953e7602baf3e'
             '31e3d56a96a422952a3883ef45a8c6997cb090663708a07ea61b789f31bd6377'
             'fb2f0906bdee77b91f28cec6d1bbf8792c176b027436f702d8e4d0233e620fe9')
 
