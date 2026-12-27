@@ -43,8 +43,10 @@ jobs:
             tests/iso/guest/*.sh \
             calamares/src/scripts/qdrnt-repos
 
-      - name: Test qdrnt-settings' handling of edited files
-        run: pkgbuilds/qdrnt-settings/test-managed.sh
+      - name: Test qdrnt-settings
+        run: |
+          set -euo pipefail
+          for test in pkgbuilds/qdrnt-settings/test-*.sh; do "$test"; done
 
       - name: Validate YAML and Calamares configs
         run: |

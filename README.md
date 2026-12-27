@@ -118,7 +118,7 @@ Post-install setup (`qdrnt-setup`):
   desktop: `plasma-wallpaper-waywallen` on KDE,
   `gnome-shell-extension-waywallen` on GNOME, the layer-shell display on
   COSMIC. On KDE it also installs the `qdrnt-plasma` theme and
-  builds the `kwin-effects-better-blur-dx` KWin effect. The waywallen daemon comes
+  builds the `kwin-effects-better-blur-dx` and `kwin-effects-qdrnt` KWin effects. The waywallen daemon comes
   from Flathub. A failed build is skipped.
 - **System defaults (`qdrnt-settings`):** see below.
 - **Firewall:** KDE Connect ports are opened by CachyOS's standard ufw step.
@@ -150,10 +150,13 @@ It sets up, for the packages that are installed:
 - **Disk maintenance:** a monthly Btrfs scrub, SMART monitoring (`smartd`) and a
   weekly cleanup of the package cache. Each is turned on once, so it stays off
   if you disable it. A failing drive shows up in `journalctl -u smartd`.
-- **Better Blur after KWin updates:** KWin only loads effects built for its exact
-  version, so `qdrnt-kwin-effects.service` rebuilds Better Blur (from the AUR,
-  in the background) after each KWin update. Log out and in once to load it. To
-  turn this off, run `sudo systemctl mask qdrnt-kwin-effects.service`.
+- **KWin effects after updates:** KWin only loads effects built for its exact
+  version, so `qdrnt-kwin-effects.service` rebuilds Better Blur (from the AUR)
+  and the effects of qdrnt Glass (`kwin-effects-qdrnt`, from the source in
+  `qdrnt-plasma`) in the background after each KWin update, and the latter after
+  each update of the theme. Log out and in once to load them. Until they are
+  rebuilt, KWin's own blur and animations stand in. To turn the rebuilds off, run
+  `sudo systemctl mask qdrnt-kwin-effects.service`.
 
 These are system defaults, so anything changed in System Settings wins. A file
 you edit in `/etc` is never overwritten: the new default goes to
