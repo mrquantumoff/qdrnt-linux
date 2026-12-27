@@ -1,0 +1,171 @@
+qdrnt: compute stem darkening for the size after FT_Set_Transform. Qt sets the
+unscaled size and passes display scaling as the transform, so text of Qt Widgets
+apps was darkened too much when the screen is scaled.
+
+diff --git a/include/freetype/internal/ftobjs.h b/include/freetype/internal/ftobjs.h
+index f97262f..3bb82ed 100644
+--- a/include/freetype/internal/ftobjs.h
++++ b/include/freetype/internal/ftobjs.h
+@@ -391,6 +391,15 @@ FT_BEGIN_HEADER
+   } FT_Face_InternalRec;
+ 
+ 
++  /* How much the transform of `FT_Set_Transform' enlarges glyphs along and  */
++  /* across the baseline.  Qt passes display scaling that way and sets the   */
++  /* unscaled size, so stem darkening has to use the product of both.        */
++  FT_BASE( void )
++  FT_Face_Transform_Scale( FT_Face    face,
++                           FT_Fixed*  ascale_x,
++                           FT_Fixed*  ascale_y );
++
++
+   /**************************************************************************
+    *
+    * @struct:
+diff --git a/src/base/ftobjs.c b/src/base/ftobjs.c
+index acefdf4..4f6aed7 100644
+--- a/src/base/ftobjs.c
++++ b/src/base/ftobjs.c
+@@ -18,6 +18,7 @@
+ 
+ #include <freetype/ftlist.h>
+ #include <freetype/ftoutln.h>
++#include <freetype/fttrigon.h>
+ #include <freetype/ftfntfmt.h>
+ #include <freetype/otsvg.h>
+ 
+@@ -826,6 +827,40 @@
+   }
+ 
+ 
++  FT_BASE_DEF( void )
++  FT_Face_Transform_Scale( FT_Face    face,
++                           FT_Fixed*  ascale_x,
++                           FT_Fixed*  ascale_y )
++  {
++    FT_Matrix*  m = &face->internal->transform_matrix;
++
++
++    *ascale_x = 0x10000L;
++    *ascale_y = 0x10000L;
++
++    if ( face->internal->transform_flags & 1 )
++    {
++      FT_Vector  baseline;
++      FT_Fixed   x, y;
++
++
++      baseline.x = m->xx;
++      baseline.y = m->yx;
++
++      /* the determinant, so that slanting does not count */
++      x = FT_Vector_Length( &baseline );
++      y = x ? FT_ABS( FT_MulDiv( m->xx, m->yy, x ) -
++                      FT_MulDiv( m->xy, m->yx, x ) ) : 0;
++
++      if ( x && y )
++      {
++        *ascale_x = x;
++        *ascale_y = y;
++      }
++    }
++  }
++
++
+   /* documentation is in freetype.h */
+ 
+   FT_EXPORT_DEF( void )
+diff --git a/src/psaux/psft.c b/src/psaux/psft.c
+index fd0abe1..76fbabf 100644
+--- a/src/psaux/psft.c
++++ b/src/psaux/psft.c
+@@ -497,10 +497,13 @@
+ #endif
+ 
+ 
+-  /* get `y_ppem' from `CFF_Size' */
++  /* get `y_ppem' from `CFF_Size', as enlarged by the face's transform */
+   FT_LOCAL_DEF( CF2_Fixed )
+   cf2_getPpemY( PS_Decoder*  decoder )
+   {
++    FT_Fixed  scale_x, scale_y;
++
++
+     FT_ASSERT( decoder                     &&
+                decoder->builder.face       &&
+                decoder->builder.face->size );
+@@ -514,8 +517,12 @@
+      * darkening, which is disabled for getting the unscaled outline.
+      *
+      */
++    FT_Face_Transform_Scale( decoder->builder.face, &scale_x, &scale_y );
++
+     return cf2_intToFixed(
+-             decoder->builder.face->size->metrics.y_ppem );
++             FT_MIN( FT_MulFix( decoder->builder.face->size->metrics.y_ppem,
++                                scale_y ),
++                     10000 ) );
+   }
+ 
+ 
+diff --git a/src/truetype/ttgload.c b/src/truetype/ttgload.c
+index 2c934bb..1530348 100644
+--- a/src/truetype/ttgload.c
++++ b/src/truetype/ttgload.c
+@@ -2563,7 +2563,8 @@
+   static FT_Pos
+   tt_compute_darkening_26_6( TT_Driver  driver,
+                              TT_Face    face,
+-                             FT_UShort  ppem,
++                             FT_UShort  size_ppem,
++                             FT_Fixed   transform_scale,
+                              FT_Int     n_contours,
+                              FT_Int     scale_100 )
+   {
+@@ -2572,6 +2573,7 @@
+     FT_Long  scaled_stem;
+     FT_Long  y_mpx;
+     FT_Pos   amount;
++    FT_Long  ppem = FT_MulFix( size_ppem, transform_scale );
+ 
+ 
+     if ( ppem < 4 || scale_100 <= 0 )
+@@ -2630,7 +2632,8 @@
+     if ( amount > 64 )
+       amount = 64;
+ 
+-    return amount;
++    /* the transform enlarges it again */
++    return FT_DivFix( amount, transform_scale );
+   }
+ 
+ 
+@@ -2646,6 +2649,8 @@
+     FT_Int        scale_100;
+     FT_Bool       enabled;
+     FT_Pos        sx, sy;
++    FT_Fixed      scale_x = 0x10000L;
++    FT_Fixed      scale_y = 0x10000L;
+     FT_Error      emb_err;
+ 
+ 
+@@ -2687,14 +2692,19 @@
+     if ( FT_Outline_Get_Orientation( &glyph->outline ) == FT_ORIENTATION_NONE )
+       return;
+ 
++    if ( !( load_flags & FT_LOAD_IGNORE_TRANSFORM ) )
++      FT_Face_Transform_Scale( &face->root, &scale_x, &scale_y );
++
+     sx = tt_compute_darkening_26_6( driver,
+                                     face,
+                                     size->metrics->x_ppem,
++                                    scale_x,
+                                     glyph->outline.n_contours,
+                                     scale_100 );
+     sy = tt_compute_darkening_26_6( driver,
+                                     face,
+                                     size->metrics->y_ppem,
++                                    scale_y,
+                                     glyph->outline.n_contours,
+                                     scale_100 );
+     sy = ( sy * 2 + 1 ) / 3;

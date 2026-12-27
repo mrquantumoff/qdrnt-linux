@@ -126,6 +126,9 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   Qt Quick draws text from distance fields when the screen is scaled, so FreeType's darkening
   is lost. `QT_DF_*` lowers the threshold at small sizes instead. The values were fitted to the
   ink of darkened text at the same physical size (Inter, 8 to 18 pt at 1.75x).
+  Qt Widgets apps do use FreeType, with the unscaled size and the display scale as a transform.
+  `0005-Darken-for-the-transformed-size.patch` darkens for the product of both, else their text
+  gets too heavy.
 - **KWin effects:** `/usr/lib/qdrnt/kwin-effects` compares the KWin version in
   the effect's plugin metadata with the installed one, and rebuilds the effect
   with `/usr/lib/qdrnt/aur-install`. A build that fails is not tried again until
