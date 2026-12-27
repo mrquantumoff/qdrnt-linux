@@ -57,7 +57,7 @@ top.addWidget("org.kde.plasma.panelspacer");
 var clock = top.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("autoFontAndSize", false);
-clock.writeConfig("fontFamily", "Fira Sans");
+clock.writeConfig("fontFamily", "Inter");
 clock.writeConfig("fontSize", 14);
 clock.writeConfig("fontStyleName", "Regular");
 clock.writeConfig("fontWeight", 400);

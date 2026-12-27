@@ -17,7 +17,6 @@ Target = plasma-wallpaper-waywallen
 Target = kwin-effects-better-blur-dx
 Target = kwin-effect-rounded-corners-git
 Target = papirus-icon-theme
-Target = ttf-fira-sans
 Target = ttf-firacode-nerd
 Target = kwi
 Target = konsole

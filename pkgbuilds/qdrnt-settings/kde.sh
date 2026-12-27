@@ -12,7 +12,7 @@
 #   - /etc/xdg/konsolerc: a default Konsole profile with qdrnt Glass's colours.
 #   - /etc/xdg/autostart: the waywallen daemon, when its wallpaper is used.
 
-font() { echo "Fira Sans,$1,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"; }
+font() { echo "Inter,$1,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"; }
 
 kde_defaults() {
     local lnf=org.qdrnt.desktop
@@ -70,11 +70,9 @@ INI
         | managed "$lnf_dir/contents/layouts/org.kde.plasma.desktop-layout.js"
 
     # --- kdeglobals ---
-    local fonts=() wm_font="" terminal=()
-    if has_pkg ttf-fira-sans; then
-        fonts+=("font=$(font 10)" "menuFont=$(font 10)" "toolBarFont=$(font 10)" "smallestReadableFont=$(font 8)")
-        wm_font="activeFont=$(font 10)"
-    fi
+    local fonts=("font=$(font 10)" "menuFont=$(font 10)" "toolBarFont=$(font 10)" "smallestReadableFont=$(font 8)")
+    local wm_font terminal=()
+    wm_font="activeFont=$(font 10)"
     if has_pkg ttf-firacode-nerd; then
         fonts+=("fixed=FiraCode Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0")
     fi
@@ -94,7 +92,7 @@ INI
             /^[[:space:]]*$/ { next }
             /^\[/ { keep = ($0 ~ /^\[(ColorEffects|Colors):/ || $0 == "[WM]") }
             keep { print }
-            keep && $0 == "[WM]" && wm_font != "" { print wm_font }
+            keep && $0 == "[WM]" { print wm_font }
         ' "$root/usr/share/color-schemes/$scheme.colors" | sed 's/^\[/\n[/'
     } | managed /etc/xdg/kdeglobals
 

@@ -34,7 +34,7 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 | Desktop | KDE Plasma, CachyOS look | KDE Plasma with **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)**: the same look and top bar as an installed system, with its KWin effects and Better Blur DX |
 | Browser | Firefox | **Zen** |
 | Live shell | bash, plus fish config | **zsh**: oh-my-zsh with the **duellj** theme, autosuggestions, syntax highlighting |
-| Fonts | Noto, DejaVu, Liberation… | Same, plus **Fira** (Code, Mono, Sans, Nerd) |
+| Fonts | Noto, DejaVu, Liberation… | Same, plus **Inter**, the default font, and **Fira** (Code, Mono, Sans, Nerd) |
 | Idle / lock | Plasma defaults | **Screen-off and suspend disabled**, so the live session never sleeps |
 | Dock | – | **"Install qdrnt"**, Zen, Dolphin, kwi, System Settings |
 | Installer look | CachyOS colours | Follows the desktop's theme |
@@ -51,7 +51,7 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 | User shell | fish | **zsh** (also the default for users added later) |
 | sudo | `sudo` | **`sudo-rs`** (the Rust rewrite, same sudoers files) |
 | AppArmor | Not installed | **`apparmor` + `apparmor.d`** installed and enabled on the regular boot entries (`lsm=` includes `apparmor`). The EAC entry keeps CachyOS's own `lsm=` without it |
-| KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)** (carried on the ISO): colours that follow the wallpaper, frosted windows, a Quadrant splash screen, Papirus icons, plus Fira fonts, a top bar with a centred clock and a floating dock, waywallen wallpaper and Better Blur DX (when its AUR build succeeds) |
+| KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)** (carried on the ISO): colours that follow the wallpaper, frosted windows, a Quadrant splash screen, Papirus icons, the Inter font, a top bar with a centred clock and a floating dock, waywallen wallpaper and Better Blur DX (when its AUR build succeeds) |
 | Shell setup | powerlevel10k prompt | **oh-my-zsh + duellj** theme, zsh-autosuggestions, zsh-syntax-highlighting, and a new **"Zsh plugins" page** to pick oh-my-zsh plugins |
 | Browser | Firefox + language pack | **Zen**, set as the default browser |
 | Extra repos | – | **[cidercollective]** (Cider) and **[qdrnt]** (prebuilt AUR packages from the malware-reviewed [VAUR](https://github.com/bflycomputer/vaur), updated daily), with their signing keys bundled |
@@ -110,8 +110,8 @@ Post-install setup (`qdrnt-setup`):
   `apparmor.d` profiles), `bpftune.service`, `dmemcg-booster-system.service`
   (plus the user service for everyone) and cachy-update's `arch-update.timer`
   for everyone.
-- **MangoHud:** writes `~/.config/MangoHud/MangoHud.conf` (top-right Fira Sans
-  HUD with GPU/CPU/RAM/FPS stats).
+- **MangoHud:** writes `~/.config/MangoHud/MangoHud.conf` (top-right
+  HUD in Inter with GPU/CPU/RAM/FPS stats).
 - **AUR packages (`qdrnt-aur`):** installs `audioclock`, `seuil-git`
   (its user service enabled for everyone), `zapfast-bin`,
   `gearshift-git`, `spicetify-cli` (with Spicetify Marketplace plus the latest
@@ -140,8 +140,8 @@ sudo pacman -Syu qdrnt-settings
 It sets up, for the packages that are installed:
 
 - **KDE Plasma:** the `org.qdrnt.desktop` global theme. Every user gets qdrnt
-  Glass (Breeze Dark without it), an accent colour from the wallpaper, Fira
-  Sans / FiraCode Nerd fonts, kwi as the terminal, qdrnt Glass colours in
+  Glass (Breeze Dark without it), an accent colour from the wallpaper, Inter
+  and FiraCode Nerd (monospace) as the fonts, kwi as the terminal, qdrnt Glass colours in
   Konsole, no window side borders, and Meta opening KRunner. The panel layout is a floating 40 px top bar (pager,
   app menu, centred clock, tray, logout) and a floating dock that moves out of
   the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the

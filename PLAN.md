@@ -41,7 +41,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   Settings. `plasma-layout.js` tells the ISO from an installed system, which pins
   all of its apps, by `/usr/local/share/applications/qdrnt-install.desktop`.
 - **Included:** Zen (no Firefox), zsh with oh-my-zsh (`qdrnt.zsh`, no
-  `cachyos-zsh-config`), Fira fonts, and gparted.
+  `cachyos-zsh-config`), Inter (the default font), Fira fonts, and gparted.
 - **Not included:** CUDA, Proton VPN and Proton Mail, the office suites, and
   gaming packages. Those are only installed onto the target system.
 - **ISO naming:** file `qdrnt-desktop-linux-<date>.iso`, volume label
