@@ -1,11 +1,20 @@
 #!/usr/bin/env sh
+# Starts a program as root in the live user's session, with the user's Plasma theme:
+# HOME and XDG_CONFIG_DIRS lead to its settings (the global theme is in
+# ~/.config/kdedefaults). XDG_RUNTIME_DIR stays the user's own, so the Wayland socket
+# is named by its full path.
+case "$WAYLAND_DISPLAY" in
+    ''|/*) ;;
+    *) WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ;;
+esac
 exec pkexec env \
     DISPLAY="$DISPLAY" \
     HOME="$HOME" \
+    KDE_FULL_SESSION="$KDE_FULL_SESSION" \
     KDE_SESSION_VERSION="$KDE_SESSION_VERSION" \
     WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
     XAUTHORITY="$XAUTHORITY" \
+    XDG_CONFIG_DIRS="$XDG_CONFIG_DIRS" \
     XDG_CURRENT_DESKTOP="$XDG_CURRENT_DESKTOP" \
     XDG_SESSION_TYPE="$XDG_SESSION_TYPE" \
     dbus-launch "$@"
-#    XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \

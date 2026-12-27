@@ -217,13 +217,13 @@ def test_settings(settings):
 def check_live_session(live):
     step("waiting for the live desktop")
     for _ in range(60):
-        if live.run("pgrep -u liveuser cosmic-panel", check=False)[0] == 0:
+        if live.run("pgrep -u liveuser plasmashell", check=False)[0] == 0:
             break
         time.sleep(2)
     else:
         live.screenshot("live")
-        raise Failure("the live COSMIC session did not start")
-    time.sleep(20)  # software rendering takes a while to draw the panel
+        raise Failure("the live Plasma session did not start")
+    time.sleep(30)  # software rendering takes a while to draw the desktop
     live.screenshot("live")
 
 

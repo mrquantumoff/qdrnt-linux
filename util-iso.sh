@@ -57,7 +57,7 @@ trap_exit() {
 
 generate_motd() {
     cat << 'EOF' > ${src_dir}/archiso/airootfs/etc/motd
-qdrnt live ISO: a CachyOS installation environment (COSMIC) that installs a
+qdrnt live ISO: a CachyOS installation environment (KDE Plasma) that installs a
 preconfigured CachyOS system.
 
 Based on CachyOS Archiso: https://github.com/cachyos/cachyos-live-iso
@@ -130,7 +130,7 @@ prepare_profile(){
     rm -f ${src_dir}/archiso/airootfs/etc/systemd/system/display-manager.service
     if [ "$profile" == "desktop" ]; then
         cp ${src_dir}/archiso/packages_desktop.x86_64 ${src_dir}/archiso/packages.x86_64
-        ln -sf /usr/lib/systemd/system/cosmic-greeter.service ${src_dir}/archiso/airootfs/etc/systemd/system/display-manager.service
+        ln -sf /usr/lib/systemd/system/plasmalogin.service ${src_dir}/archiso/airootfs/etc/systemd/system/display-manager.service
     else
         die "Unknown profile: [%s]" "${profile}"
     fi
@@ -172,13 +172,22 @@ run_build() {
     [ -f "${_localrepo}/qdrnt-local.db.tar.gz" ] || die "Missing ${_localrepo}/qdrnt-local.db.tar.gz - run scripts/build-packages.sh first"
     sed -i "s|@QDRNT_LOCALREPO@|${_localrepo}|" ${work_dir}/archiso/pacman.conf
 
-    # Carry the settings, FreeType and Plasma theme packages on the ISO: the installer uses
-    # them when the [qdrnt] repo is unreachable. Not installed live: the theme
-    # would pull in Plasma, and the settings are for installed systems.
+    # Carry the settings, FreeType and Plasma theme packages on the ISO: the installer
+    # uses them when the [qdrnt] repo is unreachable.
     local _pkg
     for _pkg in qdrnt-settings qdrnt-freetype qdrnt-plasma; do
         install -Dm644 "${_localrepo}"/${_pkg}-[0-9]*.pkg.tar.zst \
             ${work_dir}/archiso/airootfs/etc/calamares/scripts/${_pkg}.pkg.tar.zst || die "${_pkg} is missing from ${_localrepo}"
+    done
+
+    # The KWin effects of the live desktop. build-packages.sh leaves out one that
+    # does not build for the current KWin: the live session then uses KWin's own.
+    for _pkg in kwin-effects-better-blur-dx kwin-effects-qdrnt; do
+        if compgen -G "${_localrepo}/${_pkg}-[0-9]*.pkg.tar.zst" >/dev/null; then
+            echo "${_pkg}" >> ${work_dir}/archiso/packages.x86_64
+        else
+            warning "%s is not on this ISO" "${_pkg}"
+        fi
     done
 
     msg "Start [Build ISO]"
