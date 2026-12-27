@@ -17,6 +17,7 @@
 #
 # AUR packages come from VAUR (https://github.com/bflycomputer/vaur), which only
 # serves recipes that passed a malware review. There is no fallback to the AUR.
+# Only our own apps, marked "aur:" in the list, are cloned from the AUR itself.
 # If one can't be cloned, the rest is still published, but the run fails.
 #
 # quadrant-preview-bin follows Quadrant's GitHub releases like the app's Preview
@@ -154,15 +155,17 @@ for pkgdir in "$src_dir"/pkgbuilds/*/; do
 done
 while read -r base extra; do
     [[ -z "$base" || "$base" == \#* ]] && continue
+    host=vaur.butterfly.so
+    [[ "$base" != aur:* ]] || { host=aur.archlinux.org base="${base#aur:}"; }
     wanted[$base]=1
     dir="$build_workdir/aur-src/$base"
     # VAUR's git server can't do shallow clones.
-    if git clone --quiet "https://vaur.butterfly.so/${base}.git" "$dir"; then
+    if git clone --quiet "https://$host/${base}.git" "$dir"; then
         sources+=("$dir")
         extra_deps[$base]="$extra"
     else
-        # Fails the run: VAUR stops serving a package that it no longer finds safe.
-        echo "::error::cloning $base from VAUR failed, keeping the published version. If VAUR dropped it, look for the reason at https://vaur.butterfly.so/packages"
+        # Fails the run, to be looked into: VAUR stops serving a package that it no longer finds safe.
+        echo "::error::cloning $base from $host failed, keeping the published version. If VAUR dropped it, look for the reason at https://vaur.butterfly.so/packages"
         failed+=("$base")
     fi
 done < "$src_dir/repo/aur-packages"

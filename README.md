@@ -114,7 +114,7 @@ Post-install setup (`qdrnt-setup`):
   `beautiful-lyrics` and `spicy-lyrics` extensions configured and applied for
   the user's Flatpak Spotify) and
   `waywallen-display` from the `[qdrnt]` repo, so pacman keeps them updated;
-  if the repo is unavailable they are built from [VAUR](https://github.com/bflycomputer/vaur), the malware-reviewed copy of the AUR, during the install. The waywallen plugin matches the
+  if the repo is unavailable they are built from [VAUR](https://github.com/bflycomputer/vaur), the malware-reviewed copy of the AUR, during the install (`audioclock`, qdrnt's own app, from the AUR). The waywallen plugin matches the
   desktop: `plasma-wallpaper-waywallen` on KDE,
   `gnome-shell-extension-waywallen` on GNOME, the layer-shell display on
   COSMIC. On KDE it also installs the `qdrnt-plasma` theme and

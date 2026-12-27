@@ -17,7 +17,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 | `pkgbuilds/nvapp/` | [nvapp](https://github.com/raritytiks/nvapp), settings for NVIDIA graphics cards, built from its release tag for `[qdrnt]`. Not on the ISO, so `build-packages.sh` skips it |
 | `repo/soloveyko-gpu/` | [Soloveyko](https://github.com/mrquantumoff/soloveyko) for `[qdrnt]`, built from the tag of its latest release as `soloveyko-gpu` (Vulkan), `soloveyko-cuda` and `soloveyko-cpu`. `publish-repo.sh` fills in the version. Not on the ISO |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
-| `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*`, the listed AUR packages (cloned from [VAUR](https://github.com/bflycomputer/vaur), never the AUR; Quadrant is `quadrant-bin`) and `quadrant-preview-bin`, Quadrant's newest preview or stable release, into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages whose inputs changed are rebuilt |
+| `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*`, the listed AUR packages (cloned from [VAUR](https://github.com/bflycomputer/vaur), or from the AUR for our own apps, marked `aur:`; Quadrant is `quadrant-bin`) and `quadrant-preview-bin`, Quadrant's newest preview or stable release, into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages whose inputs changed are rebuilt |
 | `.github/workflows/repo.yml` | Runs `publish-repo.sh` every day at midnight Istanbul time, and when Quadrant's or Soloveyko's release workflow or you start it |
 | `scripts/lib-makepkg.sh` | Build user, portable makepkg flags and dependency install shared by both build scripts |
 | `scripts/wsl-build.sh`, `scripts/wsl-build.ps1` | Builds the ISO in the `cachyos` WSL distro |
@@ -128,7 +128,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
     and `arch-update.timer`.
   - Writes `~/.config/MangoHud/MangoHud.conf` when `mangohud` is installed.
 - **AUR at install time:** `src/scripts/qdrnt-aur` (from
-  `shellprocess@qdrnt_setup`) installs from `[qdrnt]`, or builds from VAUR when the repo
+  `shellprocess@qdrnt_setup`) installs from `[qdrnt]`, or builds from VAUR (`audioclock` from the AUR) when the repo
   can't provide them, `audioclock`, `seuil-git`, `zapfast-bin`,
   `gearshift-git`, `spicetify-cli` (and installs Spicetify Marketplace plus the
   latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's

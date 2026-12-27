@@ -1,15 +1,17 @@
 # AUR packages prebuilt into the [qdrnt] repo by scripts/publish-repo.sh. They are
 # cloned from VAUR, so check that a new one is in https://vaur.butterfly.so first.
+# "aur:" before the name clones it from the AUR itself: only for our own apps, which
+# need no malware review and should not wait for one.
 # One pkgbase per line; split packages are all published. Build dependencies the
 # AUR package forgot to declare go after its name.
 #
 # Not listed: kwin-effects-better-blur-dx and kwin-effect-rounded-corners-git.
 # They link against KWin's private API and break on every KWin update, so the
 # installer keeps building them against the KWin it installs.
-audioclock libxkbcommon
+aur:audioclock libxkbcommon
 seuil-git
 zapfast-bin
 gearshift-git qt6-svg
 spicetify-cli
 waywallen-display
-quadrant-bin
+aur:quadrant-bin
