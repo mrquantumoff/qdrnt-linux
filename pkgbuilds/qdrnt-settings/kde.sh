@@ -110,7 +110,7 @@ INI
               "RefractionStrength=0"
               "CornerRadius=$radius" "NoiseStrength=0"
               # Zed: its own blur region is off by the width of its shadow
-              'WindowClasses=zen\nkwi\nkonsole\ncider\ndev.zed.Zed')
+              'WindowClasses=zen\nkwi\nkonsole\ncider\nsh.cider.cider\ndev.zed.Zed')
     fi
     if has_effect kwin4_effect_shapecorners; then
         plugins+=("kwin4_effect_shapecornersEnabled=true")
