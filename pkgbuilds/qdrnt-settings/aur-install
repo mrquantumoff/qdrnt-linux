@@ -93,4 +93,8 @@ for name in "$@"; do
     done
 done
 ((${#files[@]})) || fail "no packages were built"
-pac -U "${files[@]}" || fail "installing failed"
+# Ours may take the place of an AUR package. --noconfirm refuses that, and 4 is the
+# question about conflicts, which --ask answers the other way round.
+replace=()
+[[ "$base" != /* ]] || replace=(--ask 4)
+pac -U "${replace[@]}" "${files[@]}" || fail "installing failed"

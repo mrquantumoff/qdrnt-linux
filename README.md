@@ -31,7 +31,7 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 
 | | CachyOS | qdrnt |
 |---|---|---|
-| Desktop | KDE Plasma, CachyOS look | KDE Plasma with **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)**: the same look and top bar as an installed system, with its KWin effects and Better Blur DX |
+| Desktop | KDE Plasma, CachyOS look | KDE Plasma with **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)**: the same look and top bar as an installed system, with its KWin effects, Better Blur DX and Rounded Corners included |
 | Browser | Firefox | **Zen** |
 | Live shell | bash, plus fish config | **zsh**: oh-my-zsh with the **duellj** theme, autosuggestions, syntax highlighting |
 | Fonts | Noto, DejaVu, Liberation… | Same, plus **Inter**, the default font, and **Fira** (Code, Mono, Sans, Nerd) |
@@ -51,7 +51,7 @@ gpg --verify qdrnt-desktop-linux-<date>.iso.sig qdrnt-desktop-linux-<date>.iso
 | User shell | fish | **zsh** (also the default for users added later) |
 | sudo | `sudo` | **`sudo-rs`** (the Rust rewrite, same sudoers files) |
 | AppArmor | Not installed | **`apparmor` + `apparmor.d`** installed and enabled on the regular boot entries (`lsm=` includes `apparmor`). The EAC entry keeps CachyOS's own `lsm=` without it |
-| KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)** (carried on the ISO): colours that follow the wallpaper, frosted windows, a Quadrant splash screen, Papirus icons, the Inter font, a top bar with a centred clock and a floating dock, waywallen wallpaper and Better Blur DX (when its AUR build succeeds) |
+| KDE Plasma look | CachyOS KDE settings (Nord, Capitaine cursors) | **[qdrnt Glass](https://github.com/mrquantumoff/qdrnt-plasma)** (carried on the ISO): colours that follow the wallpaper, frosted windows, a Quadrant splash screen, Papirus icons, the Inter font, a top bar with a centred clock and a floating dock, waywallen wallpaper, Better Blur DX and Rounded Corners |
 | Shell setup | powerlevel10k prompt | **oh-my-zsh + duellj** theme, zsh-autosuggestions, zsh-syntax-highlighting, and a new **"Zsh plugins" page** to pick oh-my-zsh plugins |
 | Browser | Firefox + language pack | **Zen**, set as the default browser |
 | Extra repos | – | **[cidercollective]** (Cider) and **[qdrnt]** (prebuilt AUR packages from the malware-reviewed [VAUR](https://github.com/bflycomputer/vaur), updated daily), with their signing keys bundled |
@@ -121,7 +121,7 @@ Post-install setup (`qdrnt-setup`):
   if the repo is unavailable they are built from [VAUR](https://github.com/bflycomputer/vaur), the malware-reviewed copy of the AUR, during the install (`audioclock`, qdrnt's own app, from the AUR). The waywallen plugin matches the
   desktop: `plasma-wallpaper-waywallen` on KDE, the layer-shell display on
   COSMIC. On KDE it also installs the `qdrnt-plasma` theme with its
-  `kwin-effects-qdrnt` KWin effects, and builds `kwin-effects-better-blur-dx`. The waywallen daemon comes
+  `kwin-effects-qdrnt` KWin effects, which include Better Blur DX and Rounded Corners. The waywallen daemon comes
   from Flathub. A failed build is skipped.
 - **System defaults (`qdrnt-settings`):** see below.
 - **Firewall:** KDE Connect ports are opened by CachyOS's standard ufw step.
@@ -145,8 +145,8 @@ It sets up, for the packages that are installed:
   Konsole, no window side borders, and Meta opening KRunner. The panel layout is a floating 40 px top bar (pager,
   app menu, centred clock, tray, logout) and a floating dock that moves out of
   the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the
-  waywallen wallpaper (its daemon starts on login) and Better Blur DX, each
-  only when it is installed.
+  waywallen wallpaper (its daemon starts on login), Better Blur DX, and Rounded Corners
+  with a thin outline around windows, each only when it is installed.
 - **Heavier text (`qdrnt-freetype`):** FreeType with stem darkening from
   [clearstem](https://github.com/aurora-silicon/clearstem), so text looks closer to macOS.
   It is as thick as measured there, at all sizes, but light text gets no extra weight as it does on macOS.
@@ -166,10 +166,10 @@ It sets up, for the packages that are installed:
   weekly cleanup of the package cache. Each is turned on once, so it stays off
   if you disable it. A failing drive shows up in `journalctl -u smartd`.
 - **KWin effects after updates:** KWin only loads effects built for its exact
-  version. `[qdrnt]` has those of qdrnt Glass (`kwin-effects-qdrnt`) for each KWin
-  within a day of all CachyOS repos having it. After each KWin update, `qdrnt-kwin-effects.service` rebuilds
-  Better Blur (from VAUR) in the background, and `kwin-effects-qdrnt` too if the
-  repo is behind. Log out and in once to load them. Until they are
+  version. `[qdrnt]` has them for each KWin within a day of all CachyOS repos having it, in one
+  package: `kwin-effects-qdrnt`, with the effects of qdrnt Glass, Better Blur DX and
+  Rounded Corners. It replaces the AUR packages of the last two. If the repo is behind after
+  a KWin update, `qdrnt-kwin-effects.service` builds it in the background. Log out and in once to load them. Until they are
   rebuilt, KWin's own blur and animations stand in. To turn the rebuilds off, run
   `sudo systemctl mask qdrnt-kwin-effects.service`.
 

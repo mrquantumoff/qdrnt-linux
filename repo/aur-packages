@@ -5,9 +5,7 @@
 # One pkgbase per line; split packages are all published. Build dependencies the
 # AUR package forgot to declare go after its name.
 #
-# Not listed: kwin-effects-better-blur-dx and kwin-effect-rounded-corners-git.
-# They link against KWin's private API and break on every KWin update, so the
-# installer keeps building them against the KWin it installs.
+# Not listed: Better Blur DX and Rounded Corners, which are part of kwin-effects-qdrnt.
 aur:audioclock libxkbcommon
 seuil-git
 zapfast-bin

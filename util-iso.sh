@@ -180,15 +180,6 @@ run_build() {
             ${work_dir}/archiso/airootfs/etc/calamares/scripts/${_pkg}.pkg.tar.zst || die "${_pkg} is missing from ${_localrepo}"
     done
 
-    # The blur of the live desktop. build-packages.sh leaves it out when it does not
-    # build for the current KWin: the live session then uses KWin's own.
-    _pkg=kwin-effects-better-blur-dx
-    if compgen -G "${_localrepo}/${_pkg}-[0-9]*.pkg.tar.zst" >/dev/null; then
-        echo "${_pkg}" >> ${work_dir}/archiso/packages.x86_64
-    else
-        warning "%s is not on this ISO" "${_pkg}"
-    fi
-
     msg "Start [Build ISO]"
 
     # insert removal of archlinux keyrings timer on the ISO before pack

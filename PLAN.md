@@ -30,9 +30,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   and `qdrnt-plasma`. `liveuser` is logged in automatically by the Plasma Login
   Manager (`etc/plasmalogin.conf.d/autologin.conf`).
 - **KWin effects:** `kwin-effects-qdrnt` comes with `qdrnt-plasma`, which depends on it.
-  `build-packages.sh` also builds `kwin-effects-better-blur-dx` for the current KWin,
-  and `util-iso.sh` adds it to the package list if that worked. Without it KWin's own
-  blur is used. `qdrnt-kwin-effects.service`, which rebuilds them, is masked.
+  It includes Better Blur DX and Rounded Corners. `qdrnt-kwin-effects.service`, which rebuilds it, is masked.
 - **Plasma live tweaks** (`etc/skel/.config/`): no screen lock, screen-off, suspend,
   wallet or file indexing, and KWin takes the keyboard layout from locale1, which
   Calamares sets. The files in `var/lib/qdrnt/done/` tell `qdrnt-settings` to leave
@@ -136,8 +134,10 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 - **KWin effects:** `/usr/lib/qdrnt/kwin-effects` compares the KWin version in
   the effect's plugin metadata with the installed one, and rebuilds the effect
   with `/usr/lib/qdrnt/aur-install`. A build that fails is not tried again until
-  KWin or the VAUR package changes. `kwin-effects-qdrnt`, the effects of qdrnt
-  Glass, is a package of `[qdrnt]` that `qdrnt-plasma` depends on. It has the
+  KWin or the theme changes. `kwin-effects-qdrnt`, the effects of qdrnt Glass with
+  Better Blur DX and Rounded Corners, is a package of `[qdrnt]` that `qdrnt-plasma` depends on.
+  The last two are built from pinned upstream sources. If one doesn't build for a new KWin,
+  the package goes without it: to add it again, update the pin and raise the version. It has the
   theme's version, and KWin's in its `pkgrel`: the repo publishes it again for each
   KWin, once all of CachyOS's repos have that KWin, so it is never ahead of a computer. Only while the repo has none for the installed KWin is it built here, from
   `/usr/share/qdrnt/kwin-effects` in `qdrnt-plasma`. KWin's own effects
@@ -175,9 +175,8 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   `gearshift-git`, `spicetify-cli` (and installs Spicetify Marketplace plus the
   latest `beautiful-lyrics` and `spicy-lyrics` extensions for the user's
   Flatpak Spotify), `waywallen-display`. When `kwin` is
-  installed it installs `qdrnt-plasma` and `kwin-effects-qdrnt` from `[qdrnt]`, or else the copies on the ISO, and always
-  builds `kwin-effects-better-blur-dx`. Only without the theme it also builds
-  `kwin-effect-rounded-corners-git` in the target as a temporary `qdrnt-aur` user. Make
+  installed it installs `qdrnt-plasma` and `kwin-effects-qdrnt` from `[qdrnt]`, or else the copies on the ISO.
+  Builds run in the target as a temporary `qdrnt-aur` user. Make
   dependencies it installs are removed again. Split packages are picked by
   desktop: `plasma-wallpaper-waywallen` with `plasma-workspace`. It also installs
   `org.waywallen.waywallen` from Flathub. Only the theme and its effects are carried on the ISO.

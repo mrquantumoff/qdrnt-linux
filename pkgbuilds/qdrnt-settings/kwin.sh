@@ -7,8 +7,14 @@ kwin_version() {
     sed -n 's/^#define KWIN_PLUGIN_VERSION_STRING "\(.*\)"/\1/p' "$root/usr/include/kwin/config-kwin.h"
 }
 
-# effect_kwin <package>: the KWin version in the plugin's metadata
-effect_kwin() {
-    pacman -Qlq "$1" | grep '/kwin/effects/plugins/.*\.so$' \
-        | xargs -r grep -ahoP 'org\.kde\.kwin\.EffectPluginFactory\K[0-9.]+' | head -n1
+effect_file() { echo "$root/usr/lib/qt6/plugins/kwin/effects/plugins/$1.so"; }
+
+# has_effect <effect>: whether it is installed, from whichever package
+has_effect() { [[ -f "$(effect_file "$1")" ]]; }
+
+# effect_loads <effect>: whether it is built for the installed KWin, going by the
+# version in the plugin's metadata
+effect_loads() {
+    has_effect "$1" && [[ "$(grep -ahoP -m1 'org\.kde\.kwin\.EffectPluginFactory\K[0-9.]+' "$(effect_file "$1")" \
+        | head -n1)" == "$(kwin_version)" ]]
 }

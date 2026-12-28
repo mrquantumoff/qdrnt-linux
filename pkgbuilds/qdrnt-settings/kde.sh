@@ -101,10 +101,10 @@ INI
     # same rim, on windows without our decoration (Zed, browsers, Electron).
     local plugins=() blur=() corners=() radius=16
     if $glass; then radius=22; fi
-    if has_pkg kwin-effects-better-blur-dx; then
+    if has_effect better_blur_dx; then
         plugins+=("better_blur_dxEnabled=true")
         # Until it is rebuilt for a new KWin, KWin's own blur stands in.
-        [[ "$(effect_kwin kwin-effects-better-blur-dx)" != "$(kwin_version)" ]] || plugins+=("blurEnabled=false")
+        ! effect_loads better_blur_dx || plugins+=("blurEnabled=false")
         blur=("[Effect-better-blur-dx]" "BlurDecorations=true" "BlurDocks=true" "BlurMenus=true"
               "BlurStrength=9" "Saturation=215" "Contrast=128" "Brightness=96" "ForceContrastParams=true"
               "RefractionStrength=0"
@@ -112,10 +112,10 @@ INI
               # Zed: its own blur region is off by the width of its shadow
               'WindowClasses=zen\nkwi\nkonsole\ncider\ndev.zed.Zed')
     fi
-    if has_pkg kwin-effect-rounded-corners-git; then
+    if has_effect kwin4_effect_shapecorners; then
         plugins+=("kwin4_effect_shapecornersEnabled=true")
     fi
-    if $glass && has_pkg kwin-effect-rounded-corners-git; then
+    if $glass && has_effect kwin4_effect_shapecorners; then
         # A rim lit from above, and a faint dark line around it
         corners=("[Round-Corners]" "Size=22" "InactiveCornerRadius=22" "UseSquircleShape=false"
                  "OutlineThickness=1" "InactiveOutlineThickness=1" "ActiveOutlineUsePalette=false"
@@ -129,7 +129,7 @@ INI
                  "InactiveOuterOutlineThickness=1" "OuterOutlineColor=0,0,0"
                  "InactiveOuterOutlineColor=0,0,0" "ActiveOuterOutlineAlpha=90"
                  "InactiveOuterOutlineAlpha=60")
-    elif has_pkg kwin-effect-rounded-corners-git; then
+    elif has_effect kwin4_effect_shapecorners; then
         corners=("[Round-Corners]" "ActiveOutlinePalette=0" "ActiveOutlineUseCustom=false"
                  "ActiveOutlineUsePalette=true" "ActiveSecondOutlinePalette=4" "InactiveCornerRadius=16"
                  "InactiveOutlineThickness=0" "InactiveSecondOutlineThickness=0" "OutlineThickness=0"
@@ -147,11 +147,11 @@ INI
     # --- breezerc: no window outline; corners come from the effect ---
     {
         printf '%s\n' "[Common]" "OutlineEnabled=false" "OutlineIntensity=OutlineOff"
-        if has_pkg kwin-effect-rounded-corners-git; then echo "RoundedCorners=false"; fi
+        if effect_loads kwin4_effect_shapecorners; then echo "RoundedCorners=false"; fi
     } | managed /etc/xdg/breezerc
 
     # --- qdrntrc: the effect draws the outline of qdrnt Glass's windows as well ---
-    if $glass && has_pkg kwin-effect-rounded-corners-git; then
+    if $glass && effect_loads kwin4_effect_shapecorners; then
         printf '%s\n' "[Common]" "OutlineEnabled=false" | managed /etc/xdg/qdrntrc
     else
         unmanaged /etc/xdg/qdrntrc

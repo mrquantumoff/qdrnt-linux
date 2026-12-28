@@ -26,17 +26,5 @@ for pkgdir in "$src_dir"/pkgbuilds/*/; do
     cp "$out"/*.pkg.tar.zst "$localrepo/"
 done
 
-# Better Blur for the live desktop. It only loads in the KWin it was built for, and
-# often needs a few days to catch up with a new one, so the ISO does without it when
-# it does not build.
-name=kwin-effects-better-blur-dx
-echo "==> building $name"
-if git clone --quiet "https://vaur.butterfly.so/$name.git" "$build_workdir/aur-src/$name" \
-    && out="$(build_pkg "$build_workdir/aur-src/$name" "$name")"; then
-    cp "$out"/*.pkg.tar.zst "$localrepo/"
-else
-    echo "::warning::$name did not build, the live desktop goes without it"
-fi
-
 repo-add "$localrepo/qdrnt-local.db.tar.gz" "$localrepo"/*.pkg.tar.zst
 echo "==> local repo ready: $localrepo"

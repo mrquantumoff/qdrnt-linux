@@ -55,7 +55,7 @@ done
 
 kwin_effect_current() {
     # A stale or missing effect would be rebuilt here, which prints lines.
-    has_pkg kwin-effects-better-blur-dx || return 1
+    has_pkg kwin-effects-qdrnt || return 1
     [[ -z "$(/usr/lib/qdrnt/kwin-effects 2>&1)" ]]
 }
 flatpaks() { flatpak info --system com.spotify.Client && flatpak info --system org.waywallen.waywallen; }
@@ -67,7 +67,7 @@ if [[ "$desktop" == KDE-Desktop ]]; then
     check "qdrnt Glass is installed" has_pkg qdrnt-plasma
     check "the KWin effects match KWin" kwin_effect_current
     check "Better Blur is on by default" grep -q '^better_blur_dxEnabled=true' /etc/xdg/kwinrc
-    check "the qdrnt Glass effects are installed" has_pkg kwin-effects-qdrnt
+    check "Rounded Corners is on by default" grep -q '^kwin4_effect_shapecornersEnabled=true' /etc/xdg/kwinrc
     check "waywallen starts on login" test -e /etc/xdg/autostart/org.waywallen.waywallen.desktop
     check "Glass is the default look" grep -q '^ColorScheme=QdrntGlass' /etc/xdg/kdeglobals
 fi
