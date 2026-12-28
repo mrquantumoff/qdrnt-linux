@@ -1,6 +1,6 @@
 # qdrnt's system defaults, for new installs and existing ones alike.
 pkgname=qdrnt-settings
-pkgver=1.3.0
+pkgver=1.3.1
 pkgrel=1
 pkgdesc="qdrnt system defaults: zsh, KDE Plasma, MangoHud, disk maintenance, KWin effect rebuilds, heavier text"
 arch=(any)

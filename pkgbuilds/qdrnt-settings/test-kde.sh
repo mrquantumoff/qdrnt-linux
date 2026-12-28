@@ -59,6 +59,18 @@ expect_outline "draws the outline until the effect is rebuilt" ""
 effects=()
 expect_outline "draws the outline without the effect" ""
 
+# The theme's task switcher, once the installed theme has one
+expect_switcher() { # expect_switcher <what> <layout, or nothing>
+    kde_defaults
+    local actual
+    actual="$(sed -n '/^\[TabBox\]$/,/^$/s/^LayoutName=//p' "$tmp/etc/xdg/kwinrc")"
+    [[ "$2" == "$actual" ]] || { echo "FAIL $1: wanted '$2', got '$actual'" >&2; exit 1; }
+    echo "ok   $1"
+}
+expect_switcher "keeps the task switcher with an older theme" ""
+mkdir -p "$root/usr/share/kwin/tabbox/qdrnt-glass"
+expect_switcher "uses the theme's task switcher" "qdrnt-glass"
+
 # The live ISO pins only the essentials, an installed system all of its apps
 layout="$tmp/usr/local/share/plasma/look-and-feel/org.qdrnt.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
 expect_dock() { # <what> <installed apps> <pinned apps>, "*" for every app but the installer

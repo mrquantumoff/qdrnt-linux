@@ -139,6 +139,10 @@ INI
         printf '%s\n' "[ModifierOnlyShortcuts]" "Meta=org.kde.krunner,/App,,toggleDisplay"
         printf '\n%s\n' "[org.kde.kdecoration2]"
         printf '%s\n' "BorderSize=NoSides" "BorderSizeAuto=false"
+        # The global theme sets it too, but only for those who apply it anew
+        if $glass && [[ -d "$root/usr/share/kwin/tabbox/qdrnt-glass" ]]; then
+            printf '\n%s\n%s\n' "[TabBox]" "LayoutName=qdrnt-glass"
+        fi
         if ((${#plugins[@]})); then echo; printf '%s\n' "[Plugins]" "${plugins[@]}"; fi
         if ((${#blur[@]})); then echo; printf '%s\n' "${blur[@]}"; fi
         if ((${#corners[@]})); then echo; printf '%s\n' "${corners[@]}"; fi
