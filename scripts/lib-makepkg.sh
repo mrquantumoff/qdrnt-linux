@@ -91,3 +91,40 @@ build_pkg() {
     run_makepkg "$build" --noconfirm --cleanbuild --force >&2 || return 1
     echo "$build/out"
 }
+
+# update_freetype <pkgbuild dir> <new dir>: copies qdrnt-freetype's packaging, set to the
+# version of freetype2 in the repos, with Arch's patches and checksum for it. pkgrel stays.
+# Fails if Arch changed which patches it has: that needs a look at the PKGBUILD.
+update_freetype() {
+    local from="$1" to="$2" version pkgver tag arch tarball url b2 old new patch
+    version="$(LC_ALL=C pacman -Si freetype2 | sed -n '0,/^Version/s/^Version *: //p')"
+    version="${version#*:}" pkgver="${version%-*}"
+    # CachyOS rebuilds Arch's 2.15.0-1 as 2.15.0-1.1.
+    tag="${version##*-}" tag="$pkgver-${tag%%.*}"
+    [[ "$tag" =~ ^[0-9.]+-[0-9]+$ ]] || return 1
+    mkdir -p "${to%/*}" && cp -R "$from" "$to" || return 1
+    ! grep -qxF "pkgver=$pkgver" "$to/PKGBUILD" || return 0
+
+    echo "    updating qdrnt-freetype to $pkgver" >&2
+    arch="$build_workdir/freetype2" tarball="$build_workdir/freetype.tar.xz"
+    rm -rf "$arch"
+    git clone --quiet --depth 1 --branch "$tag" -c advice.detachedHead=false \
+        https://gitlab.archlinux.org/archlinux/packaging/packages/freetype2.git "$arch" || return 1
+    if [[ "$(cd "$arch" && echo *.patch)" != "$(cd "$to" && echo 000[1-3]-*.patch)" ]]; then
+        echo "Arch has other patches for freetype2 $tag" >&2
+        return 1
+    fi
+    for patch in "$arch"/*.patch; do
+        old="$(sha256sum <"$to/${patch##*/}")" new="$(sha256sum <"$patch")"
+        sed -i "s/${old%% *}/${new%% *}/" "$to/PKGBUILD"
+        cp "$patch" "$to/" || return 1
+    done
+
+    url="https://download-mirror.savannah.gnu.org/releases/freetype/freetype-$pkgver.tar.xz"
+    grep -qF "source = $url" "$arch/.SRCINFO" || return 1
+    b2="$(sed -n '0,/b2sums = /s/^\s*b2sums = //p' "$arch/.SRCINFO")"
+    curl --fail --silent --show-error --location --retry 3 -o "$tarball" "$url" || return 1
+    b2sum --check --status <<<"$b2  $tarball" || { echo "wrong checksum: $url" >&2; return 1; }
+    new="$(sha256sum <"$tarball")"
+    sed -i -e "s/^pkgver=.*/pkgver=$pkgver/" -e "s/^sha256sums=('[0-9a-f]*'/sha256sums=('${new%% *}'/" "$to/PKGBUILD"
+}

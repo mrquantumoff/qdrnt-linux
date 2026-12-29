@@ -1,7 +1,7 @@
 # nvapp, settings for NVIDIA graphics cards. The installer adds it when the NVIDIA driver is installed.
-# To update, change pkgver and the checksum (makepkg -g).
+# scripts/publish-repo.sh fills in the version of the latest release.
 pkgname=nvapp
-pkgver=0.1.0
+pkgver=@PKGVER@
 pkgrel=1
 pkgdesc="Settings for NVIDIA graphics cards: low latency, frame rate, displays and tuning"
 arch=(x86_64)
@@ -14,7 +14,7 @@ optdepends=('libkscreen: display settings on KDE Plasma'
             'gamescope: DSR and image scaling')
 options=(!debug)
 source=("git+$url.git#tag=v$pkgver")
-sha256sums=('74fa0541fe52da5ced3451a3dc59ac8672d16ec926e717ee22be926825e4b6cc')
+sha256sums=('SKIP')
 
 build() {
     cmake -S nvapp -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr

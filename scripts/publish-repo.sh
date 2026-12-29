@@ -24,7 +24,8 @@
 #
 # quadrant-preview-bin follows Quadrant's GitHub releases like the app's Preview
 # channel: the newest preview, or the stable release once that is as new.
-# soloveyko-gpu follows Soloveyko's latest stable release.
+# soloveyko-gpu and nvapp follow the latest stable releases of their apps, and
+# qdrnt-freetype the version of freetype2.
 #
 # Run as root on an Arch/CachyOS host with base-devel, git, gnupg and rclone.
 #
@@ -172,8 +173,18 @@ failed=()
 sources=()
 declare -A extra_deps=() wanted=()
 for pkgdir in "$src_dir"/pkgbuilds/*/; do
+    name="$(basename "$pkgdir")"
+    wanted[$name]=1
+    if [[ "$name" == qdrnt-freetype ]]; then
+        newest="$build_workdir/release-src/$name"
+        if ! update_freetype "$pkgdir" "$newest"; then
+            echo "::warning::updating $name to the current freetype2 failed, keeping the published version"
+            failed+=("$name")
+            continue
+        fi
+        pkgdir="$newest"
+    fi
     sources+=("$pkgdir")
-    wanted[$(basename "$pkgdir")]=1
 done
 while read -r base extra; do
     [[ -z "$base" || "$base" == \#* ]] && continue
@@ -215,21 +226,22 @@ render_quadrant_preview() {
         "$src_dir/repo/quadrant-preview-bin/PKGBUILD.in" > "$1/PKGBUILD"
 }
 
-# render_soloveyko <dir>: writes soloveyko-gpu's PKGBUILD for the latest release.
-render_soloveyko() {
+# render_latest <dir> <GitHub repo>: writes the PKGBUILD of the package that <dir> is
+# named after for the repo's latest release.
+render_latest() {
     local tag auth=()
     command -v jq >/dev/null || pacman -S --noconfirm --needed jq >&2 || return 1
     [[ -z "${GITHUB_TOKEN:-}" ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
     tag="$(curl --fail --silent --show-error --retry 3 "${auth[@]}" \
-        "https://api.github.com/repos/mrquantumoff/soloveyko/releases/latest" | jq -r .tag_name)" || return 1
+        "https://api.github.com/repos/$2/releases/latest" | jq -r .tag_name)" || return 1
     [[ "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]] || return 1
     mkdir -p "$1"
-    sed "s|@PKGVER@|${tag#v}|" "$src_dir/repo/soloveyko-gpu/PKGBUILD.in" > "$1/PKGBUILD"
+    sed "s|@PKGVER@|${tag#v}|" "$src_dir/repo/$(basename "$1")/PKGBUILD.in" > "$1/PKGBUILD"
 }
 
-while read -r name render; do
+while read -r name render github; do
     wanted[$name]=1
-    if "$render" "$build_workdir/release-src/$name"; then
+    if "$render" "$build_workdir/release-src/$name" "$github"; then
         sources+=("$build_workdir/release-src/$name")
     else
         echo "::warning::finding the newest release for $name failed, keeping the published version"
@@ -237,7 +249,8 @@ while read -r name render; do
     fi
 done <<'EOF'
 quadrant-preview-bin render_quadrant_preview
-soloveyko-gpu render_soloveyko
+soloveyko-gpu render_latest mrquantumoff/soloveyko
+nvapp render_latest raritytiks/nvapp
 EOF
 
 # newest_kwin_everywhere: whether no CachyOS repo still has an older KWin than the one

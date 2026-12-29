@@ -20,8 +20,16 @@ rm -f "$localrepo"/*.pkg.tar.zst "$localrepo"/qdrnt-local.*
 
 for pkgdir in "$src_dir"/pkgbuilds/*/; do
     name="$(basename "$pkgdir")"
-    [[ "$name" == nvapp ]] && continue # only in [qdrnt], not on the ISO
     echo "==> building $name"
+    if [[ "$name" == qdrnt-freetype ]]; then
+        # Without a build for the current freetype2, the ISO gets the committed version.
+        newest="$build_workdir/release-src/$name"
+        if update_freetype "$pkgdir" "$newest" && out="$(build_pkg "$newest" "$name")"; then
+            cp "$out"/*.pkg.tar.zst "$localrepo/"
+            continue
+        fi
+        echo "::warning::building $name for the current freetype2 failed, using the committed version"
+    fi
     out="$(build_pkg "$pkgdir" "$name")"
     cp "$out"/*.pkg.tar.zst "$localrepo/"
 done

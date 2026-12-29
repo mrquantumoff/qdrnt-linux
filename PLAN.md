@@ -14,8 +14,8 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
 | `calamares/` | Submodule: [mrquantumoff/cachyos-calamares](https://github.com/mrquantumoff/cachyos-calamares), branch `qdrnt` (tracks CachyOS `cachyos`) |
 | `qdrnt-plasma/` | Submodule: [mrquantumoff/qdrnt-plasma](https://github.com/mrquantumoff/qdrnt-plasma), branch `main`, the qdrnt Glass Plasma theme, the default look of KDE installs. Packaged by `pkgbuilds/qdrnt-plasma/` for `[qdrnt]` and carried on the ISO as a package file |
 | `pkgbuilds/qdrnt-calamares/` | Builds the installer package from the submodule's working tree |
-| `pkgbuilds/qdrnt-freetype/` | FreeType with [clearstem](https://github.com/aurora-silicon/clearstem)'s stem darkening, a dependency of `qdrnt-settings`. Also carried on the ISO as a package file |
-| `pkgbuilds/nvapp/` | [nvapp](https://github.com/raritytiks/nvapp), settings for NVIDIA graphics cards, built from its release tag for `[qdrnt]`. Not on the ISO, so `build-packages.sh` skips it |
+| `pkgbuilds/qdrnt-freetype/` | FreeType with [clearstem](https://github.com/aurora-silicon/clearstem)'s stem darkening, a dependency of `qdrnt-settings`. The build scripts set it to the version of `freetype2`; if a patch no longer applies, the old version stays and the run fails. Also carried on the ISO as a package file |
+| `repo/nvapp/` | [nvapp](https://github.com/raritytiks/nvapp), settings for NVIDIA graphics cards, built from the tag of its latest release for `[qdrnt]`. `publish-repo.sh` fills in the version. Not on the ISO |
 | `repo/soloveyko-gpu/` | [Soloveyko](https://github.com/mrquantumoff/soloveyko) for `[qdrnt]`, built from the tag of its latest release as `soloveyko-gpu` (Vulkan), `soloveyko-cuda` and `soloveyko-cpu`. `publish-repo.sh` fills in the version. Not on the ISO |
 | `scripts/build-packages.sh` | Builds `pkgbuilds/*` into `localrepo/` (the build-time `[qdrnt-local]` repo) |
 | `scripts/publish-repo.sh`, `repo/aur-packages` | Builds `pkgbuilds/*`, the listed AUR packages (cloned from [VAUR](https://github.com/bflycomputer/vaur), or from the AUR for our own apps, marked `aur:`; Quadrant is `quadrant-bin`) and `quadrant-preview-bin`, Quadrant's newest preview or stable release, into the signed `[qdrnt]` repo and syncs it to the `qdrnt-repo` S3 bucket (RustFS); only packages with a version that is not published yet are built (`-git` ones when their upstream has new commits) |
@@ -115,7 +115,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
   `/usr/lib/glibc-hwcaps/x86-64-v2`, which the loader searches first, also for Qt's
   `RUNPATH`. A pacman hook keeps the link only while the stock library has the same
   version, so an update of `freetype2` always takes effect. `check-packages.py` then
-  fails until `qdrnt-freetype` follows. 32-bit programs and apps that bundle FreeType
+  fails until `publish-repo.sh`, which builds `qdrnt-freetype` for the new version, has run. 32-bit programs and apps that bundle FreeType
   don't use it, nor do CPUs older than x86-64-v2.
   Flatpaks get a build without bzip2, which their runtimes lack under that name, through the
   unmanaged extension `org.freedesktop.Platform.GL.host`, whose `lib` comes before the runtime's.
@@ -257,7 +257,7 @@ sudo scripts/build-packages.sh && sudo ./buildiso.sh -p desktop
 - `scripts/check-packages.py` (`check-packages.yml`, daily) looks up every
   package the ISO and the installer ask for. The installer skips a missing
   optional package without failing, so nothing else would notice. It also
-  compares the versions of `qdrnt-freetype` and `freetype2`.
+  compares the published version of `qdrnt-freetype` with `freetype2`.
 - `tests/iso/test-iso.py <iso>` boots an ISO in QEMU, runs its own Calamares
   jobs without the pages (`tests/iso/guest/main.py` presets the choices), boots
   the result and runs `tests/iso/guest/check-installed.sh` in it. It needs KVM

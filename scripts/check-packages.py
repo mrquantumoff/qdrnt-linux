@@ -7,10 +7,12 @@ would go unnoticed. Run as root on Arch/CachyOS with python-yaml, e.g. in the
 cachyos/cachyos container. Exits with 1 and lists the missing names.
 """
 import ast
+import io
 import pathlib
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 import yaml
@@ -84,8 +86,12 @@ def missing(names, config):
 
 
 def freetype_versions():
-    """Ours and the stock one. Systems use the stock library while they differ."""
-    ours = re.search(r"(?m)^pkgver=(.+)$", (ROOT / "pkgbuilds/qdrnt-freetype/PKGBUILD").read_text())[1]
+    """The published one of ours and the stock one. Systems use the stock library while they differ."""
+    url = re.search(r"\[qdrnt\]\nServer = (\S+)", repos())[1].replace("$arch", "x86_64")
+    # Cloudflare, in front of it, refuses Python's own client.
+    db = subprocess.run(["curl", "-fsSL", "--retry", "3", f"{url}/qdrnt.db.tar.gz"], check=True, capture_output=True).stdout
+    names = tarfile.open(fileobj=io.BytesIO(db)).getnames()
+    ours = next(m[1] for m in (re.fullmatch(r"qdrnt-freetype-([^-]+)-[^-]+", name) for name in names) if m)
     info = subprocess.run(["pacman", "-Si", "freetype2"], check=True, capture_output=True, text=True,
                           env={"LC_ALL": "C", "PATH": "/usr/bin"}).stdout
     return ours, re.search(r"(?m)^Version\s*: (?:\d+:)?(.+)-", info)[1]
@@ -109,7 +115,7 @@ def main():
         failed |= bool(gone)
     ours, stock = freetype_versions()
     if ours != stock:
-        print(f"::error::qdrnt-freetype is {ours}, but freetype2 is {stock}: update it, or text gets thinner")
+        print(f"::error::qdrnt-freetype is {ours} in [qdrnt], but freetype2 is {stock}: if publishing it failed, update its patches, or text gets thinner")
         failed = True
     sys.exit(failed)
 

@@ -24,12 +24,12 @@ jobs:
           test -f calamares/CMakeLists.txt
           test -f qdrnt-plasma/CMakeLists.txt
           bash -n pkgbuilds/kwin-effects-qdrnt/PKGBUILD
-          bash -n pkgbuilds/nvapp/PKGBUILD
           bash -n pkgbuilds/qdrnt-calamares/PKGBUILD
           bash -n pkgbuilds/qdrnt-freetype/PKGBUILD
           bash -n pkgbuilds/qdrnt-mirrorlist/PKGBUILD
           bash -n pkgbuilds/qdrnt-plasma/PKGBUILD
           bash -n pkgbuilds/qdrnt-settings/PKGBUILD
+          bash -n repo/nvapp/PKGBUILD.in
           bash -n repo/quadrant-preview-bin/PKGBUILD.in
           bash -n repo/soloveyko-gpu/PKGBUILD.in
 

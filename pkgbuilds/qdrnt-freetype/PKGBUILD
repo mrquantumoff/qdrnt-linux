@@ -2,8 +2,10 @@
 # as heavy as on macOS. It is loaded instead of the stock library without
 # replacing the freetype2 package: that would make pacman ask about a conflict,
 # which fails unattended updates. See `select` for when it is used.
-# To update, follow the version of freetype2 in Arch and take its patches (0001-0003)
-# and clearstem's (0004) for it. 0005 is ours, 0006 is from a draft of clearstem. scripts/check-packages.py fails until then.
+# The build scripts set pkgver to the version of freetype2 in Arch and take its patches
+# (0001-0003) for it, see update_freetype in scripts/lib-makepkg.sh. 0004 is clearstem's,
+# 0005 is ours, 0006 is from a draft of clearstem. If one no longer applies, the build
+# fails and it has to be updated here.
 pkgname=qdrnt-freetype
 pkgver=2.15.0
 pkgrel=7
@@ -35,7 +37,7 @@ sha256sums=('93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5'
 prepare() {
     cd "freetype-$pkgver"
     local patch
-    for patch in ../*.patch; do patch -Np1 -i "$patch"; done
+    for patch in ../*.patch; do patch -Np1 -F0 -i "$patch"; done
 }
 
 build() {
