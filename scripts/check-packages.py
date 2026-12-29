@@ -88,8 +88,8 @@ def missing(names, config):
 def freetype_versions():
     """The published one of ours and the stock one. Systems use the stock library while they differ."""
     url = re.search(r"\[qdrnt\]\nServer = (\S+)", repos())[1].replace("$arch", "x86_64")
-    # Cloudflare, in front of it, refuses Python's own client.
-    db = subprocess.run(["curl", "-fsSL", "--retry", "3", f"{url}/qdrnt.db.tar.gz"], check=True, capture_output=True).stdout
+    # Cloudflare, in front of it, refuses Python's own client, and caches qdrnt.db.tar.gz.
+    db = subprocess.run(["curl", "-fsSL", "--retry", "3", f"{url}/qdrnt.db"], check=True, capture_output=True).stdout
     names = tarfile.open(fileobj=io.BytesIO(db)).getnames()
     ours = next(m[1] for m in (re.fullmatch(r"qdrnt-freetype-([^-]+)-[^-]+", name) for name in names) if m)
     info = subprocess.run(["pacman", "-Si", "freetype2"], check=True, capture_output=True, text=True,
