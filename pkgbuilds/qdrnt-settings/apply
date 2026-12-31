@@ -59,6 +59,8 @@ if has_pkg plasma-workspace; then kde_defaults; fi
 if [[ "$(findmnt -no FSTYPE /)" == btrfs ]]; then
     once btrfs-scrub systemctl enable --now btrfs-scrub@-.timer
 fi
-once smartd systemctl enable --now smartd.service
+# It ends with an error when there is no drive that it can watch.
+smartd_on() { systemctl enable smartd.service && { systemctl start smartd.service || :; }; }
+once smartd smartd_on
 once paccache systemctl enable --now paccache.timer
 exit 0

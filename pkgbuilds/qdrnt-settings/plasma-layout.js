@@ -48,7 +48,7 @@ top.height = 40;
 top.floating = true;
 top.lengthMode = "fill";
 top.hiding = "none";
-top.opacity = "adaptive";
+top.opacity = "translucent";
 
 top.addWidget("org.kde.plasma.pager");
 top.addWidget("org.kde.plasma.appmenu");
@@ -83,13 +83,13 @@ dock.floating = true;
 dock.lengthMode = "fit";
 dock.alignment = "center";
 dock.hiding = "dodgewindows";
-dock.opacity = "opaque";
+dock.opacity = "translucent";
 
 var menu = dock.addWidget("org.kde.plasma.kickoff");
 menu.currentConfigGroup = ["General"];
-menu.writeConfig("icon", "org.cachyos.hello");
+menu.writeConfig("icon", "@MENU_ICON@");
 menu.writeConfig("useCustomButtonImage", true);
-menu.writeConfig("customButtonImage", "org.cachyos.hello");
+menu.writeConfig("customButtonImage", "@MENU_ICON@");
 menu.globalShortcut = "Meta+A";
 
 var tasks = dock.addWidget("org.kde.plasma.icontasks");

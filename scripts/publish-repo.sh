@@ -253,26 +253,35 @@ soloveyko-gpu render_latest mrquantumoff/soloveyko
 nvapp render_latest raritytiks/nvapp
 EOF
 
-# newest_kwin_everywhere: whether no CachyOS repo still has an older KWin than the one
+# newest_everywhere <package>: whether no CachyOS repo still has an older one than the one
 # here, which is Arch's. They rebuild it on their own. Effects for a KWin that a
 # computer can't get yet would replace working ones there at every update; for one that
-# the repo has no effects for, qdrnt-settings builds them. Fails with 2 if that can't be told.
-newest_kwin_everywhere() {
+# the repo has no effects for, qdrnt-settings builds them. A package that needs a newer Qt
+# would bring Arch's qt6-base next to their older modules. Fails with 2 if that can't be told.
+newest_everywhere() {
     local ours db version repo
-    ours="$(LC_ALL=C pacman -Si kwin | sed -n 's/^Version *: \(.*\)-.*/\1/p;T;q')"
+    ours="$(LC_ALL=C pacman -Si "$1" | sed -n 's/^Version *: \(.*\)-.*/\1/p;T;q')"
     [[ -n "$ours" ]] || return 2
     for repo in x86_64_v3/cachyos-extra-v3 x86_64_v4/cachyos-extra-v4 x86_64_v4/cachyos-extra-znver4; do
         db="$build_workdir/${repo##*/}.db"
         curl --fail --silent --show-error --location --retry 3 -o "$db" \
             "https://mirror.cachyos.org/repo/$repo/${repo##*/}.db" || return 2
-        version="$(bsdtar -tf "$db" | sed -n 's|^kwin-\([0-9][^-]*\)-[^-]*/$|\1|p')" || return 2
-        # Without a KWin of its own, the repo leaves it to Arch's.
+        version="$(bsdtar -tf "$db" | sed -n "s|^$1-\([0-9][^-]*\)-[^-]*/\$|\1|p")" || return 2
+        # Without one of its own, the repo leaves it to Arch's.
         if [[ -n "$version" ]] && (($(vercmp "$version" "$ours") < 0)); then
-            echo "    ${repo##*/} still has KWin $version, not $ours"
+            echo "    ${repo##*/} still has $1 $version, not $ours"
             return 1
         fi
     done
 }
+
+# all_newest_everywhere <package>...: the same for several.
+all_newest_everywhere() {
+    local dep rc=0
+    for dep in "$@"; do newest_everywhere "$dep" || { rc=$?; break; }; done
+    return "$rc"
+}
+declare -A waits_for=([qdrnt-plasma]="qt6-base" [kwin-effects-qdrnt]="kwin qt6-base")
 
 pending=()
 state_changed=0
@@ -284,8 +293,8 @@ for dir in "${sources[@]}"; do
         failed+=("$name")
     elif [[ "${prints[$name]}" == "${built[$name]:-}" ]]; then
         echo "    $name is up to date"
-    elif [[ "$name" == kwin-effects-qdrnt && "$published" == *"$name-"* ]] \
-        && { rc=0; newest_kwin_everywhere || rc=$?; ((rc)); }; then
+    elif [[ -n "${waits_for[$name]:-}" && "$published" == *"$name-"* ]] \
+        && { read -ra deps <<<"${waits_for[$name]}"; rc=0; all_newest_everywhere "${deps[@]}" || rc=$?; ((rc)); }; then
         # The next run looks again.
         echo "    $name waits, keeping the published version"
         ((rc == 1)) || failed+=("$name")

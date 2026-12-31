@@ -66,7 +66,9 @@ INI
     else
         unmanaged "$autostart"
     fi
-    sed "s/@WALLPAPER@/$wallpaper/" "$share/plasma-layout.js" \
+    local menu_icon=start-here-kde
+    has_pkg cachyos-hello && menu_icon=org.cachyos.hello
+    sed "s/@WALLPAPER@/$wallpaper/; s/@MENU_ICON@/$menu_icon/" "$share/plasma-layout.js" \
         | managed "$lnf_dir/contents/layouts/org.kde.plasma.desktop-layout.js"
 
     # --- kdeglobals ---

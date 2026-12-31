@@ -25,11 +25,18 @@ expect "offers the new default" v3 "$(<"$QDRNT_STATE/new$file")"
 unmanaged "$file"
 expect "never removes an edited file" mine "$(<"$file")"
 echo v4 | managed "$file" >/dev/null
-expect "takes over an unknown file" v4 "$(<"$file")"
-expect "saves the unknown file" mine "$(<"$QDRNT_STATE/replaced$file")"
+expect "keeps an edited file that applies again" mine "$(<"$file")"
 rm "$file"
 echo v5 | managed "$file"
 expect "respects a deleted file" no "$([[ -e "$file" ]] && echo yes || echo no)"
+unmanaged "$file"
+echo v6 | managed "$file"
+expect "respects a deleted file that applies again" no "$([[ -e "$file" ]] && echo yes || echo no)"
+
+echo mine > "$file.3"
+echo v1 | managed "$file.3" >/dev/null
+expect "takes over an unknown file" v1 "$(<"$file.3")"
+expect "saves the unknown file" mine "$(<"$QDRNT_STATE/replaced$file.3")"
 
 echo v1 | managed "$file.2"
 unmanaged "$file.2"

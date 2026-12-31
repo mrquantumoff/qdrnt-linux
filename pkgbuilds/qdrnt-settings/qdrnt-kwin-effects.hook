@@ -13,4 +13,5 @@ Target = kwin-effects-qdrnt
 [Action]
 Description = Rebuilding KWin effects in the background...
 When = PostTransaction
-Exec = /usr/bin/systemctl start --no-block qdrnt-kwin-effects.service
+# masked by those who don't want it
+Exec = /bin/sh -c 'systemctl start --no-block qdrnt-kwin-effects.service 2>/dev/null || :'

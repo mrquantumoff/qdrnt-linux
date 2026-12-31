@@ -50,13 +50,16 @@ managed() {
     record "$path" "$new"
 }
 
-# unmanaged <path>: remove a file that no longer applies, unless it was edited.
+# unmanaged <path>: remove a file that no longer applies. One that was edited or deleted
+# stays on record, so that it is left alone when it applies again.
 unmanaged() {
     local old
     old="$(recorded "$1")"
     [[ -n "$old" ]] || return 0
-    if [[ -e "$1" && "$(hash_of "$1")" == "$old" ]]; then rm "$1"; fi
-    record "$1"
+    if [[ -e "$1" && "$(hash_of "$1")" == "$old" ]]; then
+        rm "$1"
+        record "$1"
+    fi
 }
 
 # once <name> <command...>: a default that must not come back when turned off.

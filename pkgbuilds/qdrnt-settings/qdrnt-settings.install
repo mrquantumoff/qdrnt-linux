@@ -1,0 +1,15 @@
+# Nothing else removes what `apply` has written, and those files name parts of the theme.
+pre_remove() {
+    local files file
+    source /usr/lib/qdrnt/managed.sh
+    mapfile -t files < <(cut -d' ' -f2- "$state/files")
+    for file in "${files[@]}"; do
+        unmanaged "$file"
+        # what was there before
+        if [[ ! -e "$file" && -e "$state/replaced$file" ]]; then
+            install -D "$state/replaced$file" "$file"
+        fi
+    done
+    systemctl --global disable qdrnt-adapt.service &>/dev/null
+    rm -f "$state/done/qdrnt-adapt"
+}

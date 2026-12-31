@@ -11,14 +11,16 @@ set -u
 
 base="$1"; shift
 build_user=qdrnt-aur
-workdir=/var/tmp/qdrnt-aur
-dir="$workdir/${base##*/}"
 installed_deps=()
 
 log() { echo "[aur-install] $*"; }
 
 exec 9>/run/qdrnt-aur.lock
 flock 9
+
+# A name nobody can guess: what lies in "out" at the end gets installed as root.
+workdir="$(mktemp -d /var/tmp/qdrnt-aur.XXXXXX)" || exit 1
+dir="$workdir/${base##*/}"
 
 # pacman fails at once when another one runs, e.g. the upgrade that started us.
 pac() {
@@ -44,16 +46,18 @@ trap cleanup EXIT
 fail() { log "$base: $*"; exit 1; }
 as_builder() { runuser -u "$build_user" -- env HOME="$workdir/home" "$@"; }
 
-rm -rf "$workdir"
-mkdir -p "$workdir"
 id "$build_user" &>/dev/null || useradd --system --home-dir "$workdir/home" --no-create-home "$build_user" \
     || fail "useradd failed"
-install -d -o "$build_user" "$workdir" "$workdir/home"
+install -d -o "$build_user" "$workdir" "$workdir/home" "$workdir/out"
+
+# These override /etc/makepkg.conf, whose folders the build user may not write to.
+build=(as_builder env PKGDEST="$workdir/out" SRCDEST="$dir" SRCPKGDEST="$dir" BUILDDIR="$dir" LOGDEST="$dir"
+       PKGEXT=.pkg.tar.zst makepkg --noconfirm --nocheck)
 
 log "building $base"
 if [[ "$base" == /* ]]; then
-    cp -r "$base" "$dir" && chown -R "$build_user" "$dir" || fail "copying the source failed"
-    (cd "$dir" && as_builder makepkg --printsrcinfo > .SRCINFO) || fail "reading the PKGBUILD failed"
+    cp -R "$base" "$dir" && chown -R "$build_user" "$dir" || fail "copying the source failed"
+    (cd "$dir" && "${build[@]}" --printsrcinfo > .SRCINFO) || fail "reading the PKGBUILD failed"
 else
     case "$base" in
         audioclock) host=aur.archlinux.org ;;
@@ -82,7 +86,6 @@ if grep -qE 'depends = (rust|cargo)' "$dir/.SRCINFO" && pacman -Qq rustup &>/dev
 fi
 
 cd "$dir" || exit 1
-build=(as_builder env PKGDEST="$workdir/out" makepkg --noconfirm --nocheck)
 "${build[@]}" --verifysource || fail "downloading the sources failed"
 "${build[@]}" || { log "$base: building failed"; exit 3; }
 

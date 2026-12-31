@@ -1,12 +1,13 @@
 # qdrnt's system defaults, for new installs and existing ones alike.
 pkgname=qdrnt-settings
-pkgver=1.3.2
+pkgver=1.4.0
 pkgrel=1
 pkgdesc="qdrnt system defaults: zsh, KDE Plasma, MangoHud, disk maintenance, KWin effect rebuilds, heavier text"
 arch=(any)
 url="https://github.com/mrquantumoff/qdrnt-linux"
 license=(GPL-3.0-or-later)
 depends=(bash fontconfig git inter-font pacman-contrib smartmontools util-linux)
+install=qdrnt-settings.install
 optdepends=('base-devel: rebuild KWin effects after KWin updates')
 
 # No source array, so every file next to this PKGBUILD counts without checksums.
