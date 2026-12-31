@@ -1,8 +1,16 @@
 #!/bin/bash
 
 main() {
+    # The refresh removes the keyring that an installer already running needs.
+    exec 9>"${XDG_RUNTIME_DIR:-/tmp}/qdrnt-install.lock"
+    if ! flock -n 9; then
+        notify-send -a "Install qdrnt" -i calamares "The installer is already open" 9>&-
+        return
+    fi
+    notify-send -a "Install qdrnt" -i calamares "Preparing the installer" "It opens in a moment." 9>&-
+
     # Fresh pacman keyring before the installer touches any package.
-    if ! sudo /usr/local/bin/qdrnt-refresh-keyring; then
+    if ! sudo /usr/local/bin/qdrnt-refresh-keyring 9>&-; then
         echo "WARNING: pacman keyring refresh failed; installation may hit signature errors." >&2
     fi
 
@@ -36,7 +44,8 @@ main() {
 EOT
 
     sudo cp "/usr/share/calamares/settings_${mode}.conf" /etc/calamares/settings.conf
-    exec pkexec-wrapper calamares -D6 >> $log
+    # no exec: this shell holds the lock
+    pkexec-wrapper calamares -D6 >> "$log" 9>&-
 }
 
 main "$@"

@@ -28,6 +28,12 @@ refresh() {
 
 [[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
 
+# The installer asks for a connection, and refreshes the keys again before it installs.
+if [[ "$(nmcli -t networking connectivity 2>/dev/null)" == none ]]; then
+    log "error: no network"
+    exit 1
+fi
+
 sync_clock
 for attempt in 1 2 3; do
     log "refreshing keyring (attempt $attempt)"
