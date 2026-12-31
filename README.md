@@ -142,7 +142,7 @@ It sets up, for the packages that are installed:
 - **KDE Plasma:** the `org.qdrnt.desktop` global theme. Every user gets qdrnt
   Glass (Breeze Dark without it), an accent colour from the wallpaper, Inter
   and FiraCode Nerd (monospace) as the fonts, kwi as the terminal, qdrnt Glass colours in
-  Konsole, no window side borders, and Meta opening KRunner. The panel layout is a floating 40 px top bar (pager,
+  Konsole, no window side borders, and Meta opening KRunner. The panel layout is a translucent, floating 40 px top bar (pager,
   app menu, centred clock, tray, logout) and a floating dock that moves out of
   the way of windows (Kickoff on Meta+A and pinned apps). The desktop uses the
   waywallen wallpaper (its daemon starts on login), Better Blur DX, and Rounded Corners
@@ -176,7 +176,8 @@ It sets up, for the packages that are installed:
 These are system defaults, so anything changed in System Settings wins. A file
 you edit in `/etc` is never overwritten: the new default goes to
 `/var/lib/qdrnt/new/`. Files that were there before the package are kept in
-`/var/lib/qdrnt/replaced/`.
+`/var/lib/qdrnt/replaced/`. Removing the package removes its defaults and puts
+those files back.
 
 ### Repo mirrors (`qdrnt-mirrorlist`)
 
