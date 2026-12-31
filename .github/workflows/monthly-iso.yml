@@ -230,7 +230,19 @@ jobs:
           \`\`\`
           EOF
           } > notes.md
-          gh release create "$TAG" release/* --target "$GITHUB_SHA" --title "qdrnt $TAG" --notes-file notes.md
+          # GitHub sometimes drops a big upload, so each file gets a few tries before
+          # the release goes public.
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "qdrnt $TAG" --notes-file notes.md
+          for file in release/*; do
+            for attempt in 1 2 3 4 5; do
+              gh release upload "$TAG" "$file" --clobber && continue 2
+              echo "::warning::Uploading ${file##*/} failed (attempt $attempt)"
+              sleep 30
+            done
+            gh release delete "$TAG" --yes
+            exit 1
+          done
+          gh release edit "$TAG" --draft=false --latest
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.assets.outputs.tag }}
