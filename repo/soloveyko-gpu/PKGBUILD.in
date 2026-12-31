@@ -4,11 +4,11 @@
 pkgbase=soloveyko-gpu
 pkgname=(soloveyko-gpu soloveyko-cuda soloveyko-cpu)
 pkgver=@PKGVER@
-pkgrel=1
+pkgrel=2
 arch=(x86_64)
 url="https://github.com/mrquantumoff/soloveyko"
 license=(MIT OFL-1.1)
-_depends=(alsa-lib gcc-libs glibc hicolor-icon-theme libxcb libxkbcommon libxkbcommon-x11 vulkan-icd-loader wayland xdg-desktop-portal)
+_depends=(alsa-lib glibc hicolor-icon-theme libgcc libstdc++ libxcb libxkbcommon libxkbcommon-x11 vulkan-icd-loader wayland xdg-desktop-portal)
 makedepends=(alsa-lib cargo fontconfig git libxcb libxkbcommon libxkbcommon-x11 openssl)
 optdepends=('yt-dlp: open songs from Spotify and YouTube links'
             'ffmpeg: open more audio formats, such as Opus')

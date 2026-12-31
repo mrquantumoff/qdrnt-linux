@@ -4,7 +4,7 @@
 pkgname=quadrant-preview-bin
 _tag=@TAG@
 pkgver=@PKGVER@
-pkgrel=2
+pkgrel=3
 pkgdesc="An easy way to manage your Minecraft mods and modpacks. (Prebuilt preview version)"
 arch=('x86_64')
 url="https://usequadrant.dev/"
@@ -12,8 +12,8 @@ license=('MPL-2.0')
 # quadrant-bin provides quadrant. Both use the same files and data folder.
 conflicts=('quadrant')
 depends=(
-    'gcc-libs'
     'glibc'
+    'libgcc'
     'libxcb'
     'libxkbcommon'
     'libxkbcommon-x11'

@@ -2,12 +2,12 @@
 # scripts/publish-repo.sh fills in the version of the latest release.
 pkgname=nvapp
 pkgver=@PKGVER@
-pkgrel=1
+pkgrel=2
 pkgdesc="Settings for NVIDIA graphics cards: low latency, frame rate, displays and tuning"
 arch=(x86_64)
 url="https://github.com/raritytiks/nvapp"
 license=(MIT)
-depends=(gcc-libs glibc hicolor-icon-theme nvidia-utils polkit qt6-base qt6-declarative qt6-svg)
+depends=(glibc hicolor-icon-theme libgcc libstdc++ nvidia-utils polkit qt6-base qt6-declarative qt6-svg)
 # The lib32 packages are for the Vulkan layer of 32-bit games, which CMake silently leaves out without them.
 makedepends=(cmake git lib32-gcc-libs lib32-glibc ninja vulkan-headers vulkan-icd-loader)
 optdepends=('libkscreen: display settings on KDE Plasma'
