@@ -28,6 +28,7 @@ zsh_theme() {
     echo "$out"
     [[ "$out" == *"theme=duellj plugins=git sudo"* && "$out" != *"no such file"* ]]
 }
+home_owned() { ! find "/home/$user" ! -user "$user" | grep .; }
 no_installer_left() { [[ ! -e /etc/calamares ]] && ! id qdrnt-aur && ! id liveuser; }
 repo_signed() { pacman -Sy --noconfirm && pacman -Sw --noconfirm --cachedir /tmp seuil-git; }
 snapshots() { snapper list | grep -q '[0-9]'; }
@@ -42,6 +43,7 @@ check "no failed units" no_failed_units
 check "display manager runs" systemctl is-active display-manager.service
 check "zsh is the user's shell" default_shell
 check "zsh loads the qdrnt config" zsh_theme
+check "the user owns their home" home_owned
 check "installer cleaned up" no_installer_left
 check "[qdrnt] works and its signatures verify" repo_signed
 check "[qdrnt] uses qdrnt-mirrorlist" grep -qx "Include = /etc/pacman.d/qdrnt-mirrorlist" /etc/pacman.conf
@@ -49,7 +51,7 @@ check "snapper has snapshots" snapshots
 check "qdrnt-settings is installed" has_pkg qdrnt-settings
 check "qdrnt-settings applied its defaults" defaults_applied
 check "qdrnt's FreeType is in use" freetype_in_use
-for unit in btrfs-scrub@-.timer smartd.service paccache.timer snapper-timeline.timer apparmor.service; do
+for unit in pkgfile-update.timer btrfs-scrub@-.timer smartd.service paccache.timer snapper-timeline.timer apparmor.service; do
     check "$unit is enabled" enabled "$unit"
 done
 
@@ -70,5 +72,9 @@ if [[ "$desktop" == KDE-Desktop ]]; then
     check "Rounded Corners is on by default" grep -q '^kwin4_effect_shapecornersEnabled=true' /etc/xdg/kwinrc
     check "waywallen starts on login" test -e /etc/xdg/autostart/org.waywallen.waywallen.desktop
     check "Glass is the default look" grep -q '^ColorScheme=QdrntGlass' /etc/xdg/kdeglobals
+fi
+if [[ "$desktop" == Cosmic ]]; then
+    applets() { flatpak info --system io.github.nwxnw.cosmic-ext-connected && (($(flatpak list --system --app --columns=origin | grep -c '^cosmic$') == 5)); }
+    check "the COSMIC applets are installed" applets
 fi
 exit "$failed"

@@ -29,7 +29,7 @@ USER, PASSWORD = "tester", "qdrnt-test"
 # packages (tens of GB); check-packages.py makes sure those exist.
 BASE_GROUPS = ["CachyOS required (hidden)", "CachyOS kernels (hidden)", "CachyOS Packages",
                "CachyOS shell configuration", "Base-devel + Common packages",
-               "qdrnt applications"]
+               "qdrnt applications", "Cider"]
 STAGES = ("disk", "users", "agent", "done")
 OVMF = [("/usr/share/edk2/x64/OVMF_CODE.4m.fd", "/usr/share/edk2/x64/OVMF_VARS.4m.fd"),
         ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd")]
