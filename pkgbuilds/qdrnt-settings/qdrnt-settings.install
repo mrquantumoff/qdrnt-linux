@@ -5,9 +5,12 @@ pre_remove() {
     mapfile -t files < <(cut -d' ' -f2- "$state/files")
     for file in "${files[@]}"; do
         unmanaged "$file"
-        # what was there before
-        if [[ ! -e "$file" && -e "$state/replaced$file" ]]; then
-            install -D "$state/replaced$file" "$file"
+        # What was there before, unless ours was deleted on purpose. Up to 1.3 the copies
+        # were made executable.
+        if [[ ! -e "$file" && -z "$(recorded "$file")" && -e "$state/replaced$file" ]]; then
+            mkdir -p "$(dirname "$file")"
+            cp -p "$state/replaced$file" "$file"
+            chmod a-x "$file"
         fi
     done
     systemctl --global disable qdrnt-adapt.service &>/dev/null

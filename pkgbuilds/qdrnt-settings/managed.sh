@@ -36,7 +36,8 @@ managed() {
     if [[ -e "$path" && "$(hash_of "$path")" != "$new" ]]; then
         if [[ -z "$old" ]]; then
             log "$path: the previous version is in $state/replaced"
-            install -D "$path" "$state/replaced$path"
+            mkdir -p "$(dirname "$state/replaced$path")"
+            cp -p "$path" "$state/replaced$path"
         elif [[ "$(hash_of "$path")" != "$old" ]]; then
             log "$path was edited, the new default is in $state/new"
             install -Dm644 "$tmp" "$state/new$path"
