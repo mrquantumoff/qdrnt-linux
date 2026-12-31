@@ -160,7 +160,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
     to `libvirt` and `kvm`, and allows `virbr0` in ufw (in `qdrnt-setup`, since
     the ufw step itself is now gucc's native `enable-ufw`).
   - Adds the Flathub remote system-wide, installs Spotify (`com.spotify.Client`),
-    and on COSMIC installs five COSMIC applets from Flathub.
+    and on COSMIC installs five COSMIC applets from System76's Flatpak remote.
   - Enables `tailscaled`, opens LocalSend's port 53317 in ufw, and enables
     `psd.service` globally.
   - Enables `snapper-timeline.timer`, `snapper-cleanup.timer` and (when

@@ -11,7 +11,7 @@ and a fork of [cachyos-calamares](https://github.com/CachyOS/cachyos-calamares)
 branch `qdrnt`, included here as the `calamares/` submodule).
 
 **Download:** see [Releases](https://github.com/mrquantumoff/qdrnt-linux/releases).
-A new ISO is built automatically on the 1st of every month. The newest one is always at
+A new ISO is built automatically on the 1st of every month. From January 2027 on, the newest one is always at
 <https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso> (with
 [`.sha256`](https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso.sha256) and
 [`.sig`](https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso.sig)).
@@ -98,7 +98,7 @@ Post-install setup (`qdrnt-setup`):
   **cuDNN** are opt-in via the **qdrnt CUDA** package group.
 - **Flatpak:** adds the **Flathub** remote system-wide and installs **Spotify**
   (`com.spotify.Client`). On COSMIC, installs the Caffeine, Cargo Watch,
-  Dynamic Island, Clip Keep and Connected applets from Flathub.
+  Dynamic Island, Clip Keep and Connected applets from System76's COSMIC remote.
 - **Tailscale / LocalSend / psd:** enables `tailscaled`, opens LocalSend's
   port (53317 tcp+udp) in ufw, and enables `psd.service` for all users.
 - **Snapshots:** on Btrfs installs, installs `cachyos-snapper-support`,
@@ -212,7 +212,8 @@ default:
 The entry is added but **not** made the default when the EAC kernel can't
 serve the machine: no TPM 2.0, IOMMU off, an NVIDIA GPU without an EAC driver
 build, or other DKMS modules (they don't load in the EAC kernel). GRUB and
-BIOS installs don't get the EAC kernel; CachyOS doesn't support them.
+BIOS installs don't get the EAC kernel from the installer. On UEFI with GRUB,
+`sudo eac-setup` can add it later (experimental); BIOS is not supported.
 
 EAC games also need Secure Boot with the CachyOS EAC CA enrolled. That needs
 the firmware in Setup Mode, so it can't happen in the installer. After the
@@ -261,13 +262,19 @@ itself (the same path CI uses), set `QDRNT_DOCKER=1`:
 sudo QDRNT_DOCKER=1 scripts/wsl-build.sh
 ```
 
-### Arch / CachyOS host
+### CachyOS host
 
 ```sh
 sudo pacman -S --needed archiso mkinitcpio-archiso squashfs-tools grub git rsync base-devel
 git submodule update --init
 sudo scripts/build-packages.sh
 sudo ./buildiso.sh -p desktop
+```
+
+On Arch, which lacks CachyOS's repos and keys, build in the container:
+
+```sh
+sudo docker run --rm --privileged -v "$PWD:/src" -w /src cachyos/cachyos:latest bash scripts/ci-build.sh
 ```
 
 The installer package is always compiled for generic `x86-64`, even if the
@@ -281,7 +288,7 @@ and can also be started manually from the Actions tab.
 Each release offers the ISO three ways:
 
 - **GitHub:** the release carries the ISO split into `.partNN` files
-  (GitHub's 2 GiB asset limit), its `.sha256` and the package list. Rebuild
+  (GitHub's 2 GiB asset limit), its `.sha256`, its `.sig` and the package list. Rebuild
   it with:
 
   ```sh
@@ -290,7 +297,7 @@ Each release offers the ISO three ways:
   sha256sum -c "$name".sha256
   ```
 
-- **SourceForge:** the whole ISO as a single file, in a folder named after the
+- **SourceForge:** the whole ISO as a single file with its `.sha256` and `.sig`, in a folder named after the
   release tag. The release notes link to it. Needs the secrets `SF_SSH_KEY`
   (private key), `SF_USER` and `SF_PROJECT`; without them only the GitHub
   download is published. Optional `SF_API_KEY` makes each new ISO the
