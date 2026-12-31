@@ -125,6 +125,7 @@ Post-install setup (`qdrnt-setup`):
   from Flathub. A failed build is skipped.
 - **System defaults (`qdrnt-settings`):** see below.
 - **Firewall:** KDE Connect ports are opened by CachyOS's standard ufw step.
+- **Recovery:** puts CachyOS's recovery image in the boot menu (not with rEFInd).
 - **Easy Anti-Cheat (`qdrnt-eac`):** see below.
 
 ### System defaults (`qdrnt-settings`)

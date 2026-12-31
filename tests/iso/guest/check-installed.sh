@@ -51,6 +51,10 @@ check "snapper has snapshots" snapshots
 check "qdrnt-settings is installed" has_pkg qdrnt-settings
 check "qdrnt-settings applied its defaults" defaults_applied
 check "qdrnt's FreeType is in use" freetype_in_use
+# The VM has no TPM, so the EAC kernel must not be the default.
+regular_kernel() { uname -r; [[ "$(uname -r)" != *-eac ]]; }
+check "the regular kernel booted" regular_kernel
+check "the recovery image is installed" test -s /boot/EFI/Linux/cachyos-recovery.efi.extra.d/root.addon.efi
 for unit in pkgfile-update.timer btrfs-scrub@-.timer smartd.service paccache.timer snapper-timeline.timer apparmor.service; do
     check "$unit is enabled" enabled "$unit"
 done
