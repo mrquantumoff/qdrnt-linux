@@ -125,7 +125,10 @@ jobs:
           SF_USER: ${{ secrets.SF_USER }}
           SF_PROJECT: ${{ secrets.SF_PROJECT }}
 
+      # The release does not depend on it; the last step reports a failure.
       - name: Upload to SourceForge
+        id: sf
+        continue-on-error: true
         if: ${{ steps.assets.outputs.sourceforge == 'true' && !inputs.dry_run }}
         run: |
           set -euo pipefail
@@ -227,11 +230,11 @@ jobs:
           \`\`\`
           EOF
           } > notes.md
-          gh release create "$TAG" release/* --title "qdrnt $TAG" --notes-file notes.md
+          gh release create "$TAG" release/* --target "$GITHUB_SHA" --title "qdrnt $TAG" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.assets.outputs.tag }}
-          SOURCEFORGE: ${{ steps.assets.outputs.sourceforge }}
+          SOURCEFORGE: ${{ steps.sf.outcome == 'success' }}
           SF_PROJECT: ${{ secrets.SF_PROJECT }}
 
       # Last, so the release does not depend on our own server.
@@ -275,3 +278,9 @@ jobs:
           QDRNT_S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
           QDRNT_S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
           QDRNT_S3_BUCKET: ${{ vars.S3_BUCKET || 'qdrnt-repo' }}
+
+      - name: Report a failed SourceForge upload
+        if: ${{ !cancelled() && steps.sf.outcome == 'failure' }}
+        run: |
+          echo "::error::The ISO is not on SourceForge"
+          exit 1

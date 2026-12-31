@@ -70,12 +70,16 @@ fetch_cachyos_mirrorlist() {
     mkdir -p ${src_dir}/archiso/airootfs/etc/pacman.d
     local _mirrorlist_url="https://github.com/CachyOS/CachyOS-PKGBUILDS/raw/master/cachyos-mirrorlist/cachyos-mirrorlist"
 
-    curl -sSL "${_mirrorlist_url}" > ${src_dir}/archiso/airootfs/etc/pacman.d/cachyos-mirrorlist
+    local _mirrorlist="${src_dir}/archiso/airootfs/etc/pacman.d/cachyos-mirrorlist"
+
+    # not an error page
+    curl -fsSL --retry 5 --retry-all-errors -o "${_mirrorlist}" "${_mirrorlist_url}" \
+        && grep -q '^Server' "${_mirrorlist}" || die "Could not download the CachyOS mirrorlist"
 }
 
 change_grub_version() {
     local _version="$1"
-    sed -i "s/CACHYOS_VERSION=\".*\"/CACHYOS_VERSION=\"${_version}\"/" ${src_dir}/archiso/grub/grub.cfg
+    sed -i "s/CACHYOS_VERSION=\".*\"/CACHYOS_VERSION=\"${_version}\"/" ${src_dir}/archiso/grub/{grub,loopback}.cfg
 }
 
 generate_environment() {
@@ -116,7 +120,7 @@ prepare_profile(){
 
     info "Profile: [%s]" "${profile}"
 
-    local _iso_version="$(date +%y%m%d)"
+    local _iso_version="$(date --date="@$SOURCE_DATE_EPOCH" +%y%m%d)"
     change_grub_version "${_iso_version}"
 
     # Fetch up-to-date version of CachyOS repo mirrorlist
@@ -187,11 +191,11 @@ run_build() {
 
     [ -d "$outFolder/$_profile" ] || mkdir -p "$outFolder/$_profile"
     cd ${work_dir}/archiso/
-    sudo mkarchiso -v -w ${work_dir} -o "$outFolder/$_profile" ${work_dir}/archiso/
+    sudo SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" mkarchiso -v -w ${work_dir} -o "$outFolder/$_profile" ${work_dir}/archiso/
     sudo chown $USER $outFolder
 
     cp ${work_dir}/iso/arch/pkglist.x86_64.txt "$outFolder/$_profile/$(gen_iso_fn).pkgs.txt"
-    mv "$outFolder/$_profile/qdrnt-$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)-x86_64.iso" "$outFolder/$_profile/${iso_file}"
+    mv "$outFolder/$_profile/qdrnt-$(date --date="@$SOURCE_DATE_EPOCH" +%Y.%m.%d)-x86_64.iso" "$outFolder/$_profile/${iso_file}"
 
     msg "Done [Build ISO] ${iso_file}"
     msg "Finished building [%s]" "${_profile}"
@@ -233,7 +237,7 @@ gen_iso_fn(){
     [[ -n ${profile} ]] && vars+=("${profile}")
 
     vars+=("linux")
-    vars+=("$(date +%y%m%d)")
+    vars+=("$(date --date="@$SOURCE_DATE_EPOCH" +%y%m%d)")
 
     for n in ${vars[@]}; do
         name=${name:-}${name:+-}${n}

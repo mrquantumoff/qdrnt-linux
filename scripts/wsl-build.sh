@@ -42,6 +42,7 @@ restore_from_index() {
         case "$mode" in
             100755) chmod 755 "$dest/$prefix$path" ;;
             120000)
+                [[ ! -L "$dest/$prefix$path" ]] || continue
                 target="$(cat "$dest/$prefix$path")"
                 rm -f "$dest/$prefix$path"
                 ln -s "$target" "$dest/$prefix$path"

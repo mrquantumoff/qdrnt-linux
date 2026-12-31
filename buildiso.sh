@@ -10,6 +10,8 @@
 # GNU General Public License for more details.
 
 set -e
+# One date for the whole build, even if it runs past midnight.
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 src_dir=$(pwd)
 [[ -r ${src_dir}/util-msg.sh ]] && source ${src_dir}/util-msg.sh
 import ${src_dir}/util.sh
