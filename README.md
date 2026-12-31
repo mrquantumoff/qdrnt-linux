@@ -11,12 +11,12 @@ and a fork of [cachyos-calamares](https://github.com/CachyOS/cachyos-calamares)
 branch `qdrnt`, included here as the `calamares/` submodule).
 
 **Download:** see [Releases](https://github.com/mrquantumoff/qdrnt-linux/releases).
-A new ISO is built automatically on the 1st of every month. From January 2027 on, the newest one is always at
+A new ISO is built automatically on the 1st of every month. The newest one is always at
 <https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso> (with
 [`.sha256`](https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso.sha256) and
 [`.sig`](https://s3.usequadrant.dev/qdrnt-repo/qdrnt-latest.iso.sig)).
 
-**Verify:** ISOs from January 2027 on are signed with
+**Verify:** ISOs from v2026.12.31 on are signed with
 [`keys/qdrnt-iso.asc`](keys/qdrnt-iso.asc), fingerprint
 `FC0CEBDB9B2FD4E29D10EB3EDC86F0C14C2E17B6`:
 
