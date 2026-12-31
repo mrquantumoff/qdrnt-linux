@@ -4,7 +4,7 @@
 pkgname=quadrant-preview-bin
 _tag=@TAG@
 pkgver=@PKGVER@
-pkgrel=3
+pkgrel=1
 pkgdesc="An easy way to manage your Minecraft mods and modpacks. (Prebuilt preview version)"
 arch=('x86_64')
 url="https://usequadrant.dev/"
