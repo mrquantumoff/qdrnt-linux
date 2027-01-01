@@ -75,7 +75,7 @@ updated by qdrnt, except for the packages in the `[qdrnt]` repo.
     ttf-firacode-nerd, ttf-fira-mono, ttf-fira-sans, otf-fira-mono,
     otf-fira-sans, otf-firamono-nerd)
   - **qdrnt creative:** gimp, krita, kdenlive, audacity, mpv
-  - **qdrnt office:** euro-office-bin, libreoffice-fresh
+  - **qdrnt office:** tokamak-office, euro-office-bin, libreoffice-fresh
   - **qdrnt containers:** docker, docker-compose, docker-buildx, distrobox
   - **qdrnt virtualization:** libvirt, qemu-desktop, virt-manager, dnsmasq,
     edk2-ovmf, swtpm

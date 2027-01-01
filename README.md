@@ -68,7 +68,8 @@ Extra package groups, all selected by default (you can untick them):
   CachyOS Recovery, cachy-update, bpftune, dmemcg-booster, DBeaver, GitHub
   CLI, rustup, wl-clipboard, Fira fonts
 - **qdrnt creative:** GIMP, Krita, Kdenlive, Audacity, mpv
-- **qdrnt office:** Euro-Office (`euro-office-bin`), LibreOffice Fresh
+- **qdrnt office:** [Tokamak Office](https://tokam.ac) (`tokamak-office`, with a LibreOffice 26.2
+  of its own as the engine), Euro-Office (`euro-office-bin`), LibreOffice Fresh
 - **qdrnt containers:** Docker (+ compose, buildx), Distrobox
 - **qdrnt virtualization:** libvirt, QEMU (`qemu-desktop`), virt-manager,
   dnsmasq, OVMF (UEFI guests), swtpm (TPM for Windows 11 guests)
