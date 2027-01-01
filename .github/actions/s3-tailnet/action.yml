@@ -32,6 +32,11 @@ runs:
           # Any HTTP answer will do, even "access denied".
           if curl --silent --output /dev/null --max-time 10 "$S3_ENDPOINT"; then
             echo "reachable after $try tries"
+            # Containers on the host's network get a copy of its hosts file. Without
+            # the name in it, they sometimes can't resolve it even now.
+            host="${S3_ENDPOINT#*://}" host="${host%%[:/]*}"
+            read -r ip _ < <(getent ahostsv4 "$host")
+            echo "$ip $host" | sudo tee -a /etc/hosts >/dev/null
             exit 0
           fi
           sudo resolvectl flush-caches || true
