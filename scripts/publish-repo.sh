@@ -1,18 +1,18 @@
 #!/bin/bash
-# Build pkgbuilds/* and the AUR packages in repo/aur-packages into the signed
-# [qdrnt] pacman repo, and publish it to an S3 bucket (RustFS) at
+# Build pkgbuilds/*, repo/*/PKGBUILD (packages that the ISO does not carry) and the AUR
+# packages in repo/aur-packages into the signed [qdrnt] pacman repo, and publish it to an S3 bucket (RustFS) at
 #   <endpoint>/<bucket>/x86_64/
 # Clients use:  Server = <endpoint>/<bucket>/$arch
 #
 # The bucket is the source of truth: the current repo is pulled first, new
 # package versions are added (old ones dropped), then it is pushed back.
 # A package that fails to build keeps its previous version. One that is no longer
-# in pkgbuilds/ or repo/aur-packages is dropped from the repo.
+# in pkgbuilds/, repo/ or repo/aur-packages is dropped from the repo.
 #
 # Only packages whose inputs changed since their last build are looked at: the
 # bucket's qdrnt.built holds a fingerprint per package (packaging files, plus
 # the calamares submodule or the upstream commit of git sources, the Qt version
-# for qdrnt-plasma, and KWin's for its effects). Of those, only the ones whose
+# for qdrnt-plasma and tokamak-office, and KWin's for its effects). Of those, only the ones whose
 # version is not published yet are built, so a change needs a new pkgver or pkgrel to get out.
 # Set QDRNT_REBUILD=1 to build everything. A run waits for one that is already
 # publishing, on this machine or another (qdrnt.lock in the bucket).
@@ -113,7 +113,7 @@ fi
 hash_tree() { (cd "$1" && find . -name .git -prune -o -type f -print0 | sort -z | xargs -0 sha256sum); }
 
 # These are built again for each version of another package, which is in their pkgrel.
-declare -A built_for=([qdrnt-plasma]=qt6-base [kwin-effects-qdrnt]=kwin)
+declare -A built_for=([qdrnt-plasma]=qt6-base [tokamak-office]=qt6-base [kwin-effects-qdrnt]=kwin)
 
 # fingerprint <dir> <name>: hash of everything that decides what a build produces.
 # Fails if an upstream git repo can't be reached.
@@ -184,6 +184,11 @@ for pkgdir in "$src_dir"/pkgbuilds/*/; do
         fi
         pkgdir="$newest"
     fi
+    sources+=("$pkgdir")
+done
+for pkgbuild in "$src_dir"/repo/*/PKGBUILD; do
+    pkgdir="$(dirname "$pkgbuild")"
+    wanted[$(basename "$pkgdir")]=1
     sources+=("$pkgdir")
 done
 while read -r base extra; do
@@ -281,7 +286,7 @@ all_newest_everywhere() {
     for dep in "$@"; do newest_everywhere "$dep" || { rc=$?; break; }; done
     return "$rc"
 }
-declare -A waits_for=([qdrnt-plasma]="qt6-base" [kwin-effects-qdrnt]="kwin qt6-base")
+declare -A waits_for=([qdrnt-plasma]="qt6-base" [tokamak-office]="qt6-base" [kwin-effects-qdrnt]="kwin qt6-base")
 
 pending=()
 state_changed=0

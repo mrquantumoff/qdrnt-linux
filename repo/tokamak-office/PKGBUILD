@@ -1,0 +1,79 @@
+# Tokamak Office (https://tokam.ac): text documents, spreadsheets and presentations in
+# Plasma's look, with LibreOffice as the engine.
+# It talks to LibreOffice's dialogs through a part of LibreOfficeKit that 26.8, which is
+# libreoffice-fresh, no longer has. So this brings a LibreOffice 26.2 of its own, from The
+# Document Foundation, in a folder where it meets no other. Before changing _lo, check that
+# its LibreOfficeKit.hxx still has sendDialogEvent.
+# There are no releases: to update, set _commit to a newer one and raise the r in pkgver to
+# `git rev-list --count`.
+pkgname=tokamak-office
+pkgver=0.0.1.r312
+_commit=ab73ff605e904f62f5acc1bdd3f377ca8a470b8f
+_lo=26.2.7.3
+# It uses Qt's private headers, so each Qt version gets a build of its own: 1.61201 is for 6.12.1.
+_qt="$(pacman -Q qt6-base 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
+_qt="${_qt:-6.10.0}"
+pkgrel=1.$(printf '%d%02d%02d' ${_qt//./ })
+pkgdesc="Text documents, spreadsheets and presentations for Plasma, with LibreOffice as the engine"
+arch=(x86_64)
+url="https://tokam.ac"
+license=(GPL-2.0-or-later CC0-1.0 MPL-2.0)
+depends=("qt6-base>=${_qt%.*}" qt6-declarative qt6-svg qt6-webengine karchive kconfigwidgets kcoreaddons
+         kguiaddons ki18n kiconthemes kio kirigami kirigami-addons kwindowsystem qqc2-desktop-style
+         glibc libgcc libstdc++ cairo dbus fontconfig glib2 krb5 libcups libx11 libxext libxinerama libxrender nspr nss)
+makedepends=(cmake git ninja qt6-shadertools)
+optdepends=('cups: print'
+            'poppler: export pages as SVG'
+            'purpose: share documents')
+options=(!strip !debug)
+_mirror="https://downloadarchive.documentfoundation.org/libreoffice/old/$_lo/rpm/x86_64"
+source=("git+https://tokam.ac/source/git/tokamak-office.git#commit=$_commit"
+        "$_mirror/LibreOffice_${_lo}_Linux_x86-64_rpm.tar.gz"
+        "$_mirror/LibreOffice_${_lo}_Linux_x86-64_rpm_sdk.tar.gz")
+sha256sums=('SKIP'
+            'c22c6175d620afd89789d6cacebca90345aad75a24cee21cff882feec19fdee7'
+            '44eb6a12e7955e975ccc0b24f7d6dd2da6fd12643c39537d0023893826779587')
+_libdir=/usr/lib/tokamak-office
+
+prepare() {
+    local rpm
+    mkdir -p lo
+    # Without what puts LibreOffice itself into the menus or looks for updates
+    for rpm in LibreOffice_"$_lo"_*/RPMS/*.rpm; do
+        case "${rpm##*/}" in
+            *-freedesktop-menus-* | *-integration-* | *-onlineupdate-*) ;;
+            *) bsdtar -xf "$rpm" -C lo --strip-components=3 ;;
+        esac
+    done
+
+    # It is built against a folder that is not where it will be.
+    sed -i -e "s|INSTALL_RPATH \${LIBREOFFICE_PROGRAM_DIR}|INSTALL_RPATH $_libdir/libreoffice/program|" \
+        -e "s|BUILT_WITH_LIBREOFFICE=\"\${LIBREOFFICE_PROGRAM_DIR}\"|BUILT_WITH_LIBREOFFICE=\"$_libdir/libreoffice/program\"|" \
+        tokamak-office/CMakeLists.txt
+    [[ "$(grep -c "$_libdir/libreoffice/program" tokamak-office/CMakeLists.txt)" == 2 ]]
+}
+
+build() {
+    # The linker would look for what Qt needs in LibreOffice's folder too, which has a curl of its own.
+    LDFLAGS+=" -Wl,-rpath-link,/usr/lib"
+    cmake -S tokamak-office -B build -G Ninja \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBEXECDIR="${_libdir#/usr/}" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DBUILD_TESTING="${BUILD_TESTING:-OFF}" \
+        -DLIBREOFFICE_PROGRAM_DIR="$srcdir/lo/program" \
+        -DLIBREOFFICE_INCLUDE_DIR="$srcdir/lo/sdk/include" \
+        -DLIBREOFFICEKIT_INCLUDE_DIR="$srcdir/lo/sdk/include" \
+        -DCPPUMAKER="$srcdir/lo/sdk/bin/cppumaker"
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    strip --strip-unneeded "$pkgdir/usr/bin/tokamak-office" "$pkgdir$_libdir/tokamak-office-engine"
+
+    cp -r --no-preserve=ownership lo "$pkgdir$_libdir/libreoffice"
+    rm -r "$pkgdir$_libdir/libreoffice"/{sdk,help,readmes}
+    install -Dm644 "$pkgdir$_libdir/libreoffice"/{LICENSE,NOTICE} -t "$pkgdir/usr/share/licenses/$pkgname/libreoffice"
+    install -Dm644 tokamak-office/LICENSES/*.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}
